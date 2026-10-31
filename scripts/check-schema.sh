@@ -91,12 +91,13 @@ must_reject "order_proposals_one_active" "${T[@]}" -c "INSERT INTO order_proposa
 must_succeed "${T[@]}" -c "UPDATE order_proposals SET status = 'withdrawn', withdrawn_at = now() WHERE executor_user_id = '$RESPONDER' AND status = 'active'"
 must_succeed "${T[@]}" -c "INSERT INTO order_proposals (order_id, executor_user_id, message, proposed_amount, currency) VALUES ('$OID', '$RESPONDER', 'probe after withdraw', 450, 'RUB')"
 
-# S3.2 deals: the widened order status enum, the deal shape and one deal
-# per order.
+# S3.2/S3.4 deal schema: the widened order status enum, timer timestamps,
+# the deal shape and one deal per order.
 must_succeed "${T[@]}" -c "UPDATE orders SET status = 'in_progress' WHERE id = '$OID'"
 PID=$("${T[@]}" -c "SELECT id FROM order_proposals WHERE order_id = '$OID' AND status = 'active' LIMIT 1" | head -1)
 [ -n "$PID" ] || fail "probe proposal id missing"
 must_succeed "${T[@]}" -c "INSERT INTO deals (order_id, customer_user_id, executor_user_id, proposal_id, status, amount, currency) VALUES ('$OID', '$AUTHOR', '$RESPONDER', '$PID', 'in_progress', 450, 'RUB')"
+must_succeed "${T[@]}" -c "UPDATE deals SET status = 'revision_requested', revision_requested_at = now() WHERE order_id = '$OID'"
 must_reject "deals_one_per_order" "${T[@]}" -c "INSERT INTO deals (order_id, customer_user_id, executor_user_id, proposal_id, status, amount, currency) VALUES ('$OID', '$AUTHOR', '$AUTHOR', '$PID', 'terms_pending', 1, 'RUB')"
 must_reject "deals_amount_positive" "${T[@]}" -c "UPDATE deals SET amount = 0 WHERE order_id = '$OID'"
 must_reject "deals_revisions_nonnegative" "${T[@]}" -c "UPDATE deals SET revisions_included = -1 WHERE order_id = '$OID'"

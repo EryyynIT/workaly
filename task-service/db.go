@@ -67,8 +67,11 @@ var migrations = []string{
 		created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
 		started_at TIMESTAMP WITH TIME ZONE,
 		submitted_at TIMESTAMP WITH TIME ZONE,
+		revision_requested_at TIMESTAMP WITH TIME ZONE,
 		decided_at TIMESTAMP WITH TIME ZONE
 	)`,
+	`ALTER TABLE deals ADD COLUMN IF NOT EXISTS revision_requested_at TIMESTAMP WITH TIME ZONE`,
+	`UPDATE deals SET revision_requested_at = CURRENT_TIMESTAMP WHERE status = 'revision_requested' AND revision_requested_at IS NULL`,
 	// One deal per order, and only while the selection is not settled:
 	// the unique index makes a concurrent second selection a unique
 	// violation reported as AlreadyExists.

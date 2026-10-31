@@ -611,7 +611,7 @@ func (s *taskService) RequestRevision(ctx context.Context, req *taskpb.RequestRe
 			revisionsUsed, revisionsIncluded)
 	}
 	deal, err := s.transitionDeal(ctx, tx, dealID, "revision_requested",
-		"", nil, "submitted")
+		"revision_requested_at = CURRENT_TIMESTAMP", nil, "submitted")
 	if err != nil {
 		return nil, err
 	}

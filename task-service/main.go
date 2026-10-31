@@ -36,6 +36,11 @@ func run() error {
 	if err := catalogkit.Migrate(ctx, db, migrations); err != nil {
 		return err
 	}
+	timerCfg, err := loadDealTimerConfig(os.Getenv)
+	if err != nil {
+		return err
+	}
+	go startDealTimerWorker(ctx, db, timerCfg)
 
 	// Separate context: the monitor must run until the process exits, not
 	// until the signal context is cancelled by shutdown.

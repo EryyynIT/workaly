@@ -132,6 +132,9 @@ services:
     environment:
       DATABASE_URL: postgres://workaly_task:local-development-only@task-db:5432/workaly_task?options=-c%20statement_timeout%3D3000
       GRPC_ADDR: 0.0.0.0:50053
+      TASK_AUTO_ACCEPT_AFTER: ${TASK_AUTO_ACCEPT_AFTER:-72h}
+      TASK_REVISION_TIMEOUT: ${TASK_REVISION_TIMEOUT:-168h}
+      TASK_TIMER_INTERVAL: ${TASK_TIMER_INTERVAL:-1m}
     depends_on:
       task-db:
         condition: service_healthy

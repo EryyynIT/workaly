@@ -537,3 +537,39 @@ S2.2: вакансии — CRUD автора, publish/close, optimistic-верс
   основного автомата (решение 2 `docs/s3-hiring.md`).
 - Уведомления сторон о переходах — S4; долги S7 (тестовая БД, `mapDBError`,
   распределённые лимиты) без изменений.
+
+## S3.4 (Task): таймеры молчания — выполнен
+
+Дата: 2026-11-01.
+
+### Изменения
+
+- `task-service` запускает worker обработки просроченных сделок: авто-приёмка
+  `submitted` после 72 часов и возврат `revision_requested` в `in_progress`
+  после 168 часов. Сроки задаются `TASK_AUTO_ACCEPT_AFTER` и
+  `TASK_REVISION_TIMEOUT`, интервал проверки — `TASK_TIMER_INTERVAL`.
+- Добавлено поле `revision_requested_at`, выставляемое при запросе доработки;
+  миграция добавляет колонку и backfill-ит текущие сделки в этом статусе.
+- Таймер повторно проверяет deal/order status, сериализуется с ручными действиями,
+  применяет CAS. После ошибки подтверждения commit перечитывает состояние, чтобы
+  распознать уже зафиксированный переход.
+- Добавлены unit-тесты конфигурации и выбора переходов; schema probe проверяет
+  timestamp запроса доработки.
+
+### Подтверждено локально
+
+- `cd task-service && go test -count=1 -race ./...`, `go vet ./...` — exit 0.
+- `make test`, `make proto`, `git diff --check`, `bash -n scripts/check-schema.sh`,
+  `python3 -m py_compile scripts/smoke.py` — exit 0; Rust: 7 тестов пройдены,
+  clippy без предупреждений.
+- Compose config/build task-service — exit 0; контейнер healthy.
+- `PODMAN_PROJECT=workaly JWT_SECRET=<placeholder> scripts/check-schema.sh` —
+  exit 0, `check-schema: PASS (catalog constraints enforced)`.
+- Полный `scripts/smoke.py` с `SMOKE_LOGS_CMD='podman-compose logs auth-service'`
+  и proxy-переменными окружения снятыми — exit 0; все сценарии PASS.
+- Независимый reviewer: `APPROVED`.
+
+### Осталось в S3
+
+- Изменение согласованных условий (версии v2+) — отдельный инкремент.
+- Уведомления сторон о переходах — S4; долги S7 без изменений.
