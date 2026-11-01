@@ -133,6 +133,26 @@ func (f *fakeOrders) CancelDeal(_ context.Context, req *taskpb.CancelDealRequest
 	return f.deal, f.err
 }
 
+func (f *fakeOrders) ProposeDealTerms(_ context.Context, req *taskpb.ProposeDealTermsRequest, _ ...grpc.CallOption) (*taskpb.Deal, error) {
+	f.lastDealCall.Store(req)
+	return f.deal, f.err
+}
+
+func (f *fakeOrders) AcceptDealTerms(_ context.Context, req *taskpb.ResolveDealTermsRequest, _ ...grpc.CallOption) (*taskpb.Deal, error) {
+	f.lastDealCall.Store(req)
+	return f.deal, f.err
+}
+
+func (f *fakeOrders) RejectDealTerms(_ context.Context, req *taskpb.ResolveDealTermsRequest, _ ...grpc.CallOption) (*taskpb.Deal, error) {
+	f.lastDealCall.Store(req)
+	return f.deal, f.err
+}
+
+func (f *fakeOrders) WithdrawDealTerms(_ context.Context, req *taskpb.ResolveDealTermsRequest, _ ...grpc.CallOption) (*taskpb.Deal, error) {
+	f.lastDealCall.Store(req)
+	return f.deal, f.err
+}
+
 func (f *fakeOrders) GetDeal(_ context.Context, _ *taskpb.GetDealRequest, _ ...grpc.CallOption) (*taskpb.Deal, error) {
 	return f.deal, f.err
 }
@@ -352,6 +372,34 @@ func TestListPublicOrders(t *testing.T) {
 // TestDealPipelineEdge covers the S3.2 deal at the HTTP edge: the actor and
 // ids reach the RPCs verbatim, selection terms default to the proposal's
 // ones, and the shared error mapping covers conflicts and races.
+func TestDealTermsHTTPRequests(t *testing.T) {
+	app, _ := testApp()
+	fake := app.orders.(*fakeOrders)
+	fake.deal = sampleDeal(sampleOrder().Id, fakeActor())
+	path := "/orders/" + sampleOrder().Id
+	cookie := sessionCookie(app, fakeActor())
+	body := `{"expected_deal_version":3,"terms":{"amount":"95000","currency":"RUB","revisions_included":2},"message":"объём изменился"}`
+	w := doJSON(app, http.MethodPost, path+"/deal/terms", body, cookie)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("propose terms: %d %s", w.Code, w.Body.String())
+	}
+	req, _ := fake.lastDealCall.Load().(*taskpb.ProposeDealTermsRequest)
+	if req == nil || req.ActorUserId != fakeActor() || req.ExpectedDealVersion != 3 || req.Terms.Amount != "95000" || req.Message != "объём изменился" {
+		t.Fatalf("propose terms RPC = %+v", req)
+	}
+	app, _ = testApp()
+	fake = app.orders.(*fakeOrders)
+	fake.deal = sampleDeal(sampleOrder().Id, fakeActor())
+	w = doJSON(app, http.MethodPost, path+"/deal/terms/2/reject", `{"reason":"не подходит"}`, sessionCookie(app, fakeActor()))
+	if w.Code != http.StatusOK {
+		t.Fatalf("reject terms: %d %s", w.Code, w.Body.String())
+	}
+	resolve, _ := fake.lastDealCall.Load().(*taskpb.ResolveDealTermsRequest)
+	if resolve == nil || resolve.RevisionVersion != 2 || resolve.Reason != "не подходит" {
+		t.Fatalf("resolve terms RPC = %+v", resolve)
+	}
+}
+
 func TestDealPipelineEdge(t *testing.T) {
 	oid := sampleOrder().Id
 	pid := "019a2b7e-7c3a-7b1a-8f0e-1a2b3c4d5e99"
@@ -364,6 +412,10 @@ func TestDealPipelineEdge(t *testing.T) {
 		for _, item := range []struct {
 			method, path, body string
 		}{
+			{http.MethodPost, "/orders/" + oid + "/deal/terms", `{"expected_deal_version":1,"terms":{"amount":"100","currency":"RUB"}}`},
+			{http.MethodPost, "/orders/" + oid + "/deal/terms/2/accept", ""},
+			{http.MethodPost, "/orders/" + oid + "/deal/terms/2/reject", `{}`},
+			{http.MethodPost, "/orders/" + oid + "/deal/terms/2/withdraw", ""},
 			{http.MethodPost, "/orders/" + oid + "/proposals/" + pid + "/select", `{}`},
 			{http.MethodGet, "/orders/" + oid + "/deal", ""},
 			{http.MethodPost, "/orders/" + oid + "/deal/confirm", ""},
@@ -569,6 +621,11 @@ func TestDealPipelineEdge(t *testing.T) {
 		fake := app.orders.(*fakeOrders)
 		full := sampleDeal(oid, actor)
 		full.Status = "submitted"
+		full.TermsVersion = 2
+		full.TermsRevisions = []*taskpb.DealTermsRevision{{
+			Version: 2, Terms: &taskpb.DealTerms{Amount: "95000.00", Currency: "RUB"},
+			ProposedByUserId: full.ExecutorUserId, Status: "accepted", Message: "объём изменился", CreatedAt: full.CreatedAt,
+		}}
 		full.Submissions = []*taskpb.DealSubmission{{
 			Iteration:      1,
 			Result:         "первая итерация",
@@ -583,7 +640,7 @@ func TestDealPipelineEdge(t *testing.T) {
 		body := w.Body.String()
 		for _, fragment := range []string{
 			`"status":"submitted"`, `"amount":"90000.00"`, `"revisions_included":2`,
-			`"revision_reason":"поправить шапку"`, `"submissions"`,
+			`"revision_reason":"поправить шапку"`, `"terms_version":2`, `"terms_revisions"`, `"message":"объём изменился"`, `"submissions"`,
 		} {
 			if !strings.Contains(body, fragment) {
 				t.Fatalf("deal view misses %s: %s", fragment, body)

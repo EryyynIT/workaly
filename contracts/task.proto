@@ -89,6 +89,13 @@ service TaskService {
   // (in_progress/revision_requested -> cancelled, terminal; the order is
   // cancelled in the same transaction). The reason is mandatory.
   rpc CancelDeal(CancelDealRequest) returns (Deal);
+  // S3.5: propose and resolve immutable terms revisions. Either party may
+  // propose while work is in_progress/revision_requested; only the other
+  // party may accept/reject. The initiator may withdraw a pending proposal.
+  rpc ProposeDealTerms(ProposeDealTermsRequest) returns (Deal);
+  rpc AcceptDealTerms(ResolveDealTermsRequest) returns (Deal);
+  rpc RejectDealTerms(ResolveDealTermsRequest) returns (Deal);
+  rpc WithdrawDealTerms(ResolveDealTermsRequest) returns (Deal);
   // GetDeal: the deal of an order, visible to both parties only; a stranger
   // gets the same 404 as a missing deal.
   rpc GetDeal(GetDealRequest) returns (Deal);
@@ -108,10 +115,8 @@ message Deal {
   // terms_pending | in_progress | submitted | revision_requested |
   // completed | cancelled
   string status = 5;
-  // Immutable terms v1 fixed at selection (amount, currency, deadline,
-  // revisions included, acceptance criteria). Terms versioning (v2+) is a
-  // separate increment after the core pipeline (docs/s3-hiring.md, decision
-  // 2).
+  // Currently accepted terms. Pending proposals never replace these until
+  // the counterparty accepts them.
   DealTerms terms = 6;
   // Deliveries, oldest first; each carries the result text, its timestamp
   // and the author's revision reason when the delivery was sent back.
@@ -124,6 +129,19 @@ message Deal {
   // The cancel reason; visible to both parties (docs/s3-hiring.md, decision
   // 3). Revision reasons live on the submissions they sent back.
   string reason = 13;
+  int64 terms_version = 14;  // version of the currently accepted terms
+  repeated DealTermsRevision terms_revisions = 15; // immutable history, oldest first
+}
+
+message DealTermsRevision {
+  int64 version = 1;
+  DealTerms terms = 2;
+  string proposed_by_user_id = 3;
+  string status = 4; // pending | accepted | declined | withdrawn | superseded
+  string response_reason = 5; // optional reason provided by the counterparty
+  string message = 6; // proposal explanation
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp resolved_at = 8;
 }
 
 message DealTerms {
@@ -201,6 +219,21 @@ message CancelDealRequest {
 message GetDealRequest {
   string actor_user_id = 1;
   string order_id = 2;
+}
+
+message ProposeDealTermsRequest {
+  string actor_user_id = 1;
+  string order_id = 2;
+  int64 expected_deal_version = 3;
+  DealTerms terms = 4;
+  string message = 5; // optional explanation, visible to both parties
+}
+
+message ResolveDealTermsRequest {
+  string actor_user_id = 1;
+  string order_id = 2;
+  int64 revision_version = 3;
+  string reason = 4; // optional for decline; ignored for accept/withdraw
 }
 
 message Order {

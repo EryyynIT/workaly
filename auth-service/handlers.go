@@ -143,6 +143,10 @@ func (app *application) router() *gin.Engine {
 	router.POST("/orders/:id/deal/accept", app.jsonRequest, app.acceptDealResult)
 	router.POST("/orders/:id/deal/revision", app.jsonRequest, app.requestDealRevision)
 	router.POST("/orders/:id/deal/cancel", app.jsonRequest, app.cancelDeal)
+	router.POST("/orders/:id/deal/terms", app.jsonRequest, app.proposeDealTerms)
+	router.POST("/orders/:id/deal/terms/:version/accept", app.jsonRequest, app.acceptDealTerms)
+	router.POST("/orders/:id/deal/terms/:version/reject", app.jsonRequest, app.rejectDealTerms)
+	router.POST("/orders/:id/deal/terms/:version/withdraw", app.jsonRequest, app.withdrawDealTerms)
 	return router
 }
 

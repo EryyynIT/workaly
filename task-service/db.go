@@ -88,4 +88,33 @@ var migrations = []string{
 	`ALTER TABLE deal_submissions ADD COLUMN IF NOT EXISTS idempotency_key TEXT`,
 	`CREATE UNIQUE INDEX IF NOT EXISTS deal_submissions_idempotency ON deal_submissions (deal_id, idempotency_key) WHERE idempotency_key IS NOT NULL`,
 	`CREATE UNIQUE INDEX IF NOT EXISTS deal_submissions_iteration ON deal_submissions (deal_id, iteration)`,
+	// S3.5 immutable agreement history. Existing deals start at accepted v1.
+	`CREATE TABLE IF NOT EXISTS deal_terms_revisions (
+		deal_id UUID NOT NULL REFERENCES deals (id) ON DELETE CASCADE,
+		version BIGINT NOT NULL CONSTRAINT deal_terms_revision_version_positive CHECK (version > 0),
+		amount NUMERIC(12, 2) NOT NULL CONSTRAINT deal_terms_revision_amount_positive CHECK (amount > 0),
+		currency CHAR(3) NOT NULL CONSTRAINT deal_terms_revision_currency_format CHECK (currency ~ '^[A-Z]{3}$'),
+		deadline DATE,
+		revisions_included INTEGER NOT NULL CONSTRAINT deal_terms_revision_revisions_nonnegative CHECK (revisions_included >= 0),
+		acceptance_criteria TEXT CONSTRAINT deal_terms_revision_criteria_len CHECK (acceptance_criteria IS NULL OR char_length(acceptance_criteria) <= 4000),
+		proposed_by_user_id UUID NOT NULL,
+		status TEXT NOT NULL CONSTRAINT deal_terms_revision_status CHECK (status IN ('accepted', 'pending', 'declined', 'withdrawn', 'superseded')),
+		message TEXT CONSTRAINT deal_terms_revision_message_len CHECK (message IS NULL OR char_length(message) <= 1000),
+		response_reason TEXT CONSTRAINT deal_terms_revision_response_reason_len CHECK (response_reason IS NULL OR char_length(response_reason) <= 1000),
+		created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		resolved_at TIMESTAMP WITH TIME ZONE,
+		CONSTRAINT deal_terms_revision_state CHECK (
+			(status = 'pending' AND resolved_at IS NULL)
+			OR (status <> 'pending' AND resolved_at IS NOT NULL)
+		),
+		PRIMARY KEY (deal_id, version)
+	)`,
+	`CREATE UNIQUE INDEX IF NOT EXISTS deal_terms_one_pending ON deal_terms_revisions (deal_id) WHERE status = 'pending'`,
+	`INSERT INTO deal_terms_revisions (deal_id, version, amount, currency, deadline, revisions_included, acceptance_criteria,
+		proposed_by_user_id, status, created_at, resolved_at)
+	SELECT d.id, 1, d.amount, d.currency, d.deadline, d.revisions_included, d.acceptance_criteria,
+		d.customer_user_id, CASE WHEN d.status = 'terms_pending' THEN 'pending' ELSE 'accepted' END,
+		d.created_at, CASE WHEN d.status = 'terms_pending' THEN NULL ELSE COALESCE(d.started_at, d.created_at) END
+	FROM deals d WHERE NOT EXISTS (SELECT 1 FROM deal_terms_revisions r WHERE r.deal_id = d.id AND r.version = 1)`,
+	`ALTER TABLE deals ADD COLUMN IF NOT EXISTS terms_version BIGINT NOT NULL DEFAULT 1`,
 }

@@ -107,6 +107,12 @@ DID=$("${T[@]}" -c "SELECT id FROM deals WHERE order_id = '$OID'" | head -1)
 must_succeed "${T[@]}" -c "INSERT INTO deal_submissions (deal_id, iteration, result) VALUES ('$DID', 1, 'probe delivery')"
 must_reject "deal_submissions_iteration" "${T[@]}" -c "INSERT INTO deal_submissions (deal_id, iteration, result) VALUES ('$DID', 1, 'duplicate')"
 must_reject "deal_submissions_result_len" "${T[@]}" -c "INSERT INTO deal_submissions (deal_id, iteration, result) VALUES ('$DID', 2, '')"
+must_succeed "${T[@]}" -c "INSERT INTO deal_terms_revisions (deal_id, version, amount, currency, revisions_included, proposed_by_user_id, status, resolved_at) VALUES ('$DID', 1, 100, 'RUB', 0, '$AUTHOR', 'accepted', now())"
+must_succeed "${T[@]}" -c "INSERT INTO deal_terms_revisions (deal_id, version, amount, currency, revisions_included, proposed_by_user_id, status) VALUES ('$DID', 2, 110, 'RUB', 0, '$RESPONDER', 'pending')"
+must_reject "deal_terms_one_pending" "${T[@]}" -c "INSERT INTO deal_terms_revisions (deal_id, version, amount, currency, revisions_included, proposed_by_user_id, status) VALUES ('$DID', 3, 120, 'RUB', 0, '$AUTHOR', 'pending')"
+must_reject "deal_terms_revision_version_positive" "${T[@]}" -c "INSERT INTO deal_terms_revisions (deal_id, version, amount, currency, revisions_included, proposed_by_user_id, status, resolved_at) VALUES ('$DID', 0, 100, 'RUB', 0, '$AUTHOR', 'declined', now())"
+must_reject "deal_terms_revision_state" "${T[@]}" -c "INSERT INTO deal_terms_revisions (deal_id, version, amount, currency, revisions_included, proposed_by_user_id, status) VALUES ('$DID', 4, 120, 'RUB', 0, '$AUTHOR', 'accepted')"
+must_reject "deal_terms_revision_state" "${T[@]}" -c "UPDATE deal_terms_revisions SET status = 'accepted' WHERE deal_id = '$DID' AND version = 2"
 must_reject "orders_status" "${T[@]}" -c "UPDATE orders SET status = 'teleported' WHERE id = '$OID'"
 
 echo "check-schema: PASS (catalog constraints enforced)"

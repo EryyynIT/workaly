@@ -83,7 +83,7 @@ func validateIdempotencyKey(key string) error {
 const dealColumns = `id, order_id, customer_user_id, executor_user_id,
 	proposal_id, status, amount::text, currency, to_char(deadline, 'YYYY-MM-DD'),
 	revisions_included, acceptance_criteria, reason, version, created_at,
-	started_at, submitted_at, decided_at`
+	started_at, submitted_at, decided_at, terms_version`
 
 // dealRow carries the proposal reference alongside the protobuf fields; the
 // selection restore needs it, the wire format does not expose it.
@@ -101,7 +101,7 @@ func scanDeal(row rowScanner) (*dealRow, error) {
 	err := row.Scan(&d.deal.Id, &d.deal.OrderId, &d.deal.CustomerUserId, &d.deal.ExecutorUserId,
 		&d.proposalID, &d.deal.Status, &d.deal.Terms.Amount, &d.deal.Terms.Currency, &deadline,
 		&d.deal.Terms.RevisionsIncluded, &criteria, &reason, &d.deal.Version,
-		&createdAt, &startedAt, &submittedAt, &decidedAt)
+		&createdAt, &startedAt, &submittedAt, &decidedAt, &d.deal.TermsVersion)
 	if err != nil {
 		return nil, err
 	}
@@ -119,6 +119,40 @@ func scanDeal(row rowScanner) (*dealRow, error) {
 		d.deal.DecidedAt = timestamppb.New(decidedAt.Time)
 	}
 	return d, nil
+}
+
+func loadDealTermsRevisions(ctx context.Context, db submissionQuerier, deal *taskpb.Deal) error {
+	rows, err := db.QueryContext(ctx, `SELECT version, amount::text, currency, to_char(deadline, 'YYYY-MM-DD'),
+		revisions_included, acceptance_criteria, proposed_by_user_id, status, response_reason, message, created_at, resolved_at
+		FROM deal_terms_revisions WHERE deal_id = $1 ORDER BY version`, deal.Id)
+	if err != nil {
+		return mapDBError(err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var revision taskpb.DealTermsRevision
+		var deadline, criteria, responseReason, message sql.NullString
+		var createdAt time.Time
+		var resolvedAt sql.NullTime
+		terms := &taskpb.DealTerms{}
+		if err := rows.Scan(&revision.Version, &terms.Amount, &terms.Currency, &deadline, &terms.RevisionsIncluded,
+			&criteria, &revision.ProposedByUserId, &revision.Status, &responseReason, &message, &createdAt, &resolvedAt); err != nil {
+			return mapDBError(err)
+		}
+		terms.Deadline, terms.AcceptanceCriteria = deadline.String, criteria.String
+		revision.Terms = terms
+		revision.ResponseReason = responseReason.String
+		revision.Message = message.String
+		revision.CreatedAt = timestamppb.New(createdAt)
+		if resolvedAt.Valid {
+			revision.ResolvedAt = timestamppb.New(resolvedAt.Time)
+		}
+		deal.TermsRevisions = append(deal.TermsRevisions, &revision)
+	}
+	if err := rows.Err(); err != nil {
+		return mapDBError(err)
+	}
+	return nil
 }
 
 // loadSubmissions fills the immutable delivery history of the deal, oldest
@@ -267,6 +301,22 @@ func (s *taskService) SelectProposal(ctx context.Context, req *taskpb.SelectProp
 		req.OrderId, req.ProposalId, proposalWithdrawnReason); err != nil {
 		return nil, mapDBError(err)
 	}
+	initialStatus := "accepted"
+	if selected.deal.Status == "terms_pending" {
+		initialStatus = "pending"
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO deal_terms_revisions
+		(deal_id, version, amount, currency, deadline, revisions_included, acceptance_criteria,
+		 proposed_by_user_id, status, created_at, resolved_at)
+		VALUES ($1, 1, $2::numeric, $3::char(3), NULLIF($4, '')::date, $5, NULLIF($6, ''), $7, $8,
+		 CURRENT_TIMESTAMP, CASE WHEN $8 = 'accepted' THEN CURRENT_TIMESTAMP END)`,
+		selected.deal.Id, req.Amount, req.Currency, req.Deadline, req.RevisionsIncluded,
+		req.AcceptanceCriteria, req.ActorUserId, initialStatus); err != nil {
+		return nil, mapDBError(err)
+	}
+	if err := loadDealTermsRevisions(ctx, tx, &selected.deal); err != nil {
+		return nil, err
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, mapDBError(err)
 	}
@@ -370,6 +420,13 @@ func (s *taskService) ConfirmDealTerms(ctx context.Context, req *taskpb.ConfirmD
 		return nil, mapDBError(err)
 	} else if rows != 1 {
 		return nil, precondition("order changed concurrently; reload and retry")
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE deal_terms_revisions SET status = 'accepted', resolved_at = CURRENT_TIMESTAMP
+		WHERE deal_id = $1 AND version = 1 AND status = 'pending'`, dealID); err != nil {
+		return nil, mapDBError(err)
+	}
+	if err := loadDealTermsRevisions(ctx, tx, &selected.deal); err != nil {
+		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, mapDBError(err)
@@ -491,6 +548,9 @@ func (s *taskService) SubmitResult(ctx context.Context, req *taskpb.SubmitResult
 		if err := loadSubmissions(ctx, tx, &recovered.deal); err != nil {
 			return nil, err
 		}
+		if err := loadDealTermsRevisions(ctx, tx, &recovered.deal); err != nil {
+			return nil, err
+		}
 		if err := tx.Commit(); err != nil {
 			return nil, mapDBError(err)
 		}
@@ -528,6 +588,13 @@ func (s *taskService) SubmitResult(ctx context.Context, req *taskpb.SubmitResult
 		}
 	} else if orderStatus != "submitted" {
 		return nil, precondition("order is %s; a submitted deal requires an in_progress or submitted order", orderStatus)
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE deal_terms_revisions SET status = 'superseded', resolved_at = CURRENT_TIMESTAMP
+		WHERE deal_id = $1 AND status = 'pending'`, dealID); err != nil {
+		return nil, mapDBError(err)
+	}
+	if err := loadDealTermsRevisions(ctx, tx, &deal.deal); err != nil {
+		return nil, err
 	}
 	if err := loadSubmissions(ctx, tx, &deal.deal); err != nil {
 		return nil, err
@@ -628,6 +695,9 @@ func (s *taskService) RequestRevision(ctx context.Context, req *taskpb.RequestRe
 	if err := loadSubmissions(ctx, tx, &deal.deal); err != nil {
 		return nil, err
 	}
+	if err := loadDealTermsRevisions(ctx, tx, &deal.deal); err != nil {
+		return nil, err
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, mapDBError(err)
 	}
@@ -669,7 +739,14 @@ func (s *taskService) CancelDeal(ctx context.Context, req *taskpb.CancelDealRequ
 		WHERE id = $1 AND status = 'in_progress'`, "cancelling the deal", req.OrderId); err != nil {
 		return nil, err
 	}
+	if _, err := tx.ExecContext(ctx, `UPDATE deal_terms_revisions SET status = 'superseded', resolved_at = CURRENT_TIMESTAMP
+		WHERE deal_id = $1 AND status = 'pending'`, dealID); err != nil {
+		return nil, mapDBError(err)
+	}
 	if err := loadSubmissions(ctx, tx, &deal.deal); err != nil {
+		return nil, err
+	}
+	if err := loadDealTermsRevisions(ctx, tx, &deal.deal); err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
@@ -696,6 +773,9 @@ func (s *taskService) GetDeal(ctx context.Context, req *taskpb.GetDealRequest) (
 		return nil, mapDBError(err)
 	}
 	if err := loadSubmissions(ctx, s.db, &deal.deal); err != nil {
+		return nil, err
+	}
+	if err := loadDealTermsRevisions(ctx, s.db, &deal.deal); err != nil {
 		return nil, err
 	}
 	return &deal.deal, nil

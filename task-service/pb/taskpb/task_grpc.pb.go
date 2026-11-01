@@ -38,6 +38,10 @@ const (
 	TaskService_AcceptResult_FullMethodName          = "/task.TaskService/AcceptResult"
 	TaskService_RequestRevision_FullMethodName       = "/task.TaskService/RequestRevision"
 	TaskService_CancelDeal_FullMethodName            = "/task.TaskService/CancelDeal"
+	TaskService_ProposeDealTerms_FullMethodName      = "/task.TaskService/ProposeDealTerms"
+	TaskService_AcceptDealTerms_FullMethodName       = "/task.TaskService/AcceptDealTerms"
+	TaskService_RejectDealTerms_FullMethodName       = "/task.TaskService/RejectDealTerms"
+	TaskService_WithdrawDealTerms_FullMethodName     = "/task.TaskService/WithdrawDealTerms"
 	TaskService_GetDeal_FullMethodName               = "/task.TaskService/GetDeal"
 )
 
@@ -128,6 +132,13 @@ type TaskServiceClient interface {
 	// (in_progress/revision_requested -> cancelled, terminal; the order is
 	// cancelled in the same transaction). The reason is mandatory.
 	CancelDeal(ctx context.Context, in *CancelDealRequest, opts ...grpc.CallOption) (*Deal, error)
+	// S3.5: propose and resolve immutable terms revisions. Either party may
+	// propose while work is in_progress/revision_requested; only the other
+	// party may accept/reject. The initiator may withdraw a pending proposal.
+	ProposeDealTerms(ctx context.Context, in *ProposeDealTermsRequest, opts ...grpc.CallOption) (*Deal, error)
+	AcceptDealTerms(ctx context.Context, in *ResolveDealTermsRequest, opts ...grpc.CallOption) (*Deal, error)
+	RejectDealTerms(ctx context.Context, in *ResolveDealTermsRequest, opts ...grpc.CallOption) (*Deal, error)
+	WithdrawDealTerms(ctx context.Context, in *ResolveDealTermsRequest, opts ...grpc.CallOption) (*Deal, error)
 	// GetDeal: the deal of an order, visible to both parties only; a stranger
 	// gets the same 404 as a missing deal.
 	GetDeal(ctx context.Context, in *GetDealRequest, opts ...grpc.CallOption) (*Deal, error)
@@ -331,6 +342,46 @@ func (c *taskServiceClient) CancelDeal(ctx context.Context, in *CancelDealReques
 	return out, nil
 }
 
+func (c *taskServiceClient) ProposeDealTerms(ctx context.Context, in *ProposeDealTermsRequest, opts ...grpc.CallOption) (*Deal, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Deal)
+	err := c.cc.Invoke(ctx, TaskService_ProposeDealTerms_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *taskServiceClient) AcceptDealTerms(ctx context.Context, in *ResolveDealTermsRequest, opts ...grpc.CallOption) (*Deal, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Deal)
+	err := c.cc.Invoke(ctx, TaskService_AcceptDealTerms_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *taskServiceClient) RejectDealTerms(ctx context.Context, in *ResolveDealTermsRequest, opts ...grpc.CallOption) (*Deal, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Deal)
+	err := c.cc.Invoke(ctx, TaskService_RejectDealTerms_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *taskServiceClient) WithdrawDealTerms(ctx context.Context, in *ResolveDealTermsRequest, opts ...grpc.CallOption) (*Deal, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Deal)
+	err := c.cc.Invoke(ctx, TaskService_WithdrawDealTerms_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *taskServiceClient) GetDeal(ctx context.Context, in *GetDealRequest, opts ...grpc.CallOption) (*Deal, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Deal)
@@ -428,6 +479,13 @@ type TaskServiceServer interface {
 	// (in_progress/revision_requested -> cancelled, terminal; the order is
 	// cancelled in the same transaction). The reason is mandatory.
 	CancelDeal(context.Context, *CancelDealRequest) (*Deal, error)
+	// S3.5: propose and resolve immutable terms revisions. Either party may
+	// propose while work is in_progress/revision_requested; only the other
+	// party may accept/reject. The initiator may withdraw a pending proposal.
+	ProposeDealTerms(context.Context, *ProposeDealTermsRequest) (*Deal, error)
+	AcceptDealTerms(context.Context, *ResolveDealTermsRequest) (*Deal, error)
+	RejectDealTerms(context.Context, *ResolveDealTermsRequest) (*Deal, error)
+	WithdrawDealTerms(context.Context, *ResolveDealTermsRequest) (*Deal, error)
 	// GetDeal: the deal of an order, visible to both parties only; a stranger
 	// gets the same 404 as a missing deal.
 	GetDeal(context.Context, *GetDealRequest) (*Deal, error)
@@ -497,6 +555,18 @@ func (UnimplementedTaskServiceServer) RequestRevision(context.Context, *RequestR
 }
 func (UnimplementedTaskServiceServer) CancelDeal(context.Context, *CancelDealRequest) (*Deal, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CancelDeal not implemented")
+}
+func (UnimplementedTaskServiceServer) ProposeDealTerms(context.Context, *ProposeDealTermsRequest) (*Deal, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ProposeDealTerms not implemented")
+}
+func (UnimplementedTaskServiceServer) AcceptDealTerms(context.Context, *ResolveDealTermsRequest) (*Deal, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AcceptDealTerms not implemented")
+}
+func (UnimplementedTaskServiceServer) RejectDealTerms(context.Context, *ResolveDealTermsRequest) (*Deal, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RejectDealTerms not implemented")
+}
+func (UnimplementedTaskServiceServer) WithdrawDealTerms(context.Context, *ResolveDealTermsRequest) (*Deal, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method WithdrawDealTerms not implemented")
 }
 func (UnimplementedTaskServiceServer) GetDeal(context.Context, *GetDealRequest) (*Deal, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetDeal not implemented")
@@ -864,6 +934,78 @@ func _TaskService_CancelDeal_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TaskService_ProposeDealTerms_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ProposeDealTermsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TaskServiceServer).ProposeDealTerms(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TaskService_ProposeDealTerms_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TaskServiceServer).ProposeDealTerms(ctx, req.(*ProposeDealTermsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TaskService_AcceptDealTerms_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveDealTermsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TaskServiceServer).AcceptDealTerms(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TaskService_AcceptDealTerms_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TaskServiceServer).AcceptDealTerms(ctx, req.(*ResolveDealTermsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TaskService_RejectDealTerms_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveDealTermsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TaskServiceServer).RejectDealTerms(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TaskService_RejectDealTerms_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TaskServiceServer).RejectDealTerms(ctx, req.(*ResolveDealTermsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TaskService_WithdrawDealTerms_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveDealTermsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TaskServiceServer).WithdrawDealTerms(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TaskService_WithdrawDealTerms_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TaskServiceServer).WithdrawDealTerms(ctx, req.(*ResolveDealTermsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _TaskService_GetDeal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetDealRequest)
 	if err := dec(in); err != nil {
@@ -964,6 +1106,22 @@ var TaskService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CancelDeal",
 			Handler:    _TaskService_CancelDeal_Handler,
+		},
+		{
+			MethodName: "ProposeDealTerms",
+			Handler:    _TaskService_ProposeDealTerms_Handler,
+		},
+		{
+			MethodName: "AcceptDealTerms",
+			Handler:    _TaskService_AcceptDealTerms_Handler,
+		},
+		{
+			MethodName: "RejectDealTerms",
+			Handler:    _TaskService_RejectDealTerms_Handler,
+		},
+		{
+			MethodName: "WithdrawDealTerms",
+			Handler:    _TaskService_WithdrawDealTerms_Handler,
 		},
 		{
 			MethodName: "GetDeal",

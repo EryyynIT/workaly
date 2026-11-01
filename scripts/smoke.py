@@ -614,6 +614,46 @@ def deal_flow():
 
     print("PASS: deal decline/cancel — funnel restored, mandatory reason, both parties see it")
 
+    # --- S3.5: bilateral immutable terms revisions; old terms stay active until acceptance.
+    order4 = new_order("Сделка с версиями условий")
+    prop4 = propose(order4, executor)
+    code, _, deal = request(f"/orders/{order4}/proposals/{prop4['id']}/select", {}, cookie=customer, method="POST")
+    assert code == 201 and deal["status"] == "in_progress", (code, deal)
+    assert deal["terms_version"] == 1 and len(deal["terms_revisions"]) == 1, deal
+    current = request(f"/orders/{order4}/deal", cookie=customer)[2]
+    proposal = {"expected_deal_version": current["version"], "terms": {
+        "amount": "95000", "currency": "RUB", "deadline": "2026-12-15",
+        "revisions_included": 2, "acceptance_criteria": "готовый результат"}, "message": "Изменился объём."}
+    code, _, pending = request(f"/orders/{order4}/deal/terms", proposal, cookie=executor, method="POST")
+    assert code == 201 and pending["terms"]["amount"] == "90000.00", (code, pending)
+    assert pending["terms_version"] == 1 and pending["terms_revisions"][-1]["status"] == "pending", pending
+    duplicate = request(f"/orders/{order4}/deal/terms", proposal, cookie=customer, method="POST")
+    assert duplicate[0] == 409, duplicate
+    code, _, accepted = request(f"/orders/{order4}/deal/terms/2/accept", cookie=customer, method="POST")
+    assert code == 200 and accepted["terms_version"] == 2 and accepted["terms"]["amount"] == "95000.00", (code, accepted)
+    assert accepted["terms_revisions"][1]["status"] == "accepted", accepted
+    # Initiator withdrawal permits a later offer; reject records history without applying it.
+    current = request(f"/orders/{order4}/deal", cookie=executor)[2]
+    proposal["expected_deal_version"] = current["version"]
+    code, _, pending = request(f"/orders/{order4}/deal/terms", proposal, cookie=customer, method="POST")
+    assert code == 201, (code, pending)
+    assert request(f"/orders/{order4}/deal/terms/3/withdraw", cookie=customer, method="POST")[0] == 200
+    current = request(f"/orders/{order4}/deal", cookie=customer)[2]
+    proposal["expected_deal_version"] = current["version"]
+    code, _, pending = request(f"/orders/{order4}/deal/terms", proposal, cookie=executor, method="POST")
+    assert code == 201, (code, pending)
+    code, _, rejected = request(f"/orders/{order4}/deal/terms/4/reject", {"reason": "не согласовано"}, cookie=customer, method="POST")
+    assert code == 200 and rejected["terms_version"] == 2 and rejected["terms_revisions"][-1]["status"] == "declined", (code, rejected)
+    # A fresh pending offer is superseded by a submission; old terms remain effective.
+    current = request(f"/orders/{order4}/deal", cookie=customer)[2]
+    proposal["expected_deal_version"] = current["version"]
+    code, _, pending = request(f"/orders/{order4}/deal/terms", proposal, cookie=executor, method="POST")
+    assert code == 201, (code, pending)
+    code, _, submitted = request(f"/orders/{order4}/deal/submit", {"result": "по действующей версии", "idempotency_key": "terms-supersede-submit"}, cookie=executor, method="POST")
+    assert code == 200 and submitted["terms"]["amount"] == "95000.00", (code, submitted)
+    assert submitted["terms_revisions"][-1]["status"] == "superseded", submitted
+    print("PASS: deal terms — bilateral proposal, accept/reject/withdraw, supersede on submit")
+
 
 def catalog_flow():
     """The public catalog: anonymous listing, filters, keyset pagination."""

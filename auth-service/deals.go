@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net/http"
+	"strconv"
 
 	taskpb "github.com/EryyynIT/workaly/auth-service/pb/taskpb"
 	"github.com/gin-gonic/gin"
@@ -263,6 +264,92 @@ func (app *application) cancelDeal(c *gin.Context) {
 	c.JSON(http.StatusOK, dealJSON(deal))
 }
 
+type proposeDealTermsRequest struct {
+	ExpectedDealVersion int64 `json:"expected_deal_version"`
+	Terms               struct {
+		Amount             *string `json:"amount"`
+		Currency           *string `json:"currency"`
+		Deadline           *string `json:"deadline"`
+		RevisionsIncluded  *int32  `json:"revisions_included"`
+		AcceptanceCriteria *string `json:"acceptance_criteria"`
+	} `json:"terms"`
+	Message string `json:"message"`
+}
+
+func (app *application) proposeDealTerms(c *gin.Context) {
+	actor, ok := app.actor(c)
+	if !ok {
+		return
+	}
+	var req proposeDealTermsRequest
+	if err := bindJSON(c, &req); err != nil || req.Terms.Amount == nil || req.Terms.Currency == nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		return
+	}
+	ctx, cancel := context.WithTimeout(c.Request.Context(), requestTimeout)
+	defer cancel()
+	deal, err := app.orders.ProposeDealTerms(ctx, &taskpb.ProposeDealTermsRequest{
+		ActorUserId: actor, OrderId: c.Param("id"), ExpectedDealVersion: req.ExpectedDealVersion,
+		Terms: &taskpb.DealTerms{Amount: *req.Terms.Amount, Currency: *req.Terms.Currency,
+			Deadline: textOrEmpty(req.Terms.Deadline), RevisionsIncluded: valueOrZero(req.Terms.RevisionsIncluded),
+			AcceptanceCriteria: textOrEmpty(req.Terms.AcceptanceCriteria)}, Message: req.Message,
+	})
+	if err != nil {
+		app.writeOrderError(c, err)
+		return
+	}
+	c.JSON(http.StatusCreated, dealJSON(deal))
+}
+
+func valueOrZero(value *int32) int32 {
+	if value == nil {
+		return 0
+	}
+	return *value
+}
+
+func (app *application) resolveDealTerms(c *gin.Context, action string) {
+	actor, ok := app.actor(c)
+	if !ok {
+		return
+	}
+	version, err := strconv.ParseInt(c.Param("version"), 10, 64)
+	if err != nil || version < 2 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "version must be an integer >= 2"})
+		return
+	}
+	reason := ""
+	if action == "reject" {
+		var req reasonRequest
+		if err := bindJSON(c, &req); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+			return
+		}
+		reason = req.Reason
+	}
+	ctx, cancel := context.WithTimeout(c.Request.Context(), requestTimeout)
+	defer cancel()
+	req := &taskpb.ResolveDealTermsRequest{ActorUserId: actor, OrderId: c.Param("id"), RevisionVersion: version, Reason: reason}
+	var deal *taskpb.Deal
+	switch action {
+	case "accept":
+		deal, err = app.orders.AcceptDealTerms(ctx, req)
+	case "reject":
+		deal, err = app.orders.RejectDealTerms(ctx, req)
+	case "withdraw":
+		deal, err = app.orders.WithdrawDealTerms(ctx, req)
+	}
+	if err != nil {
+		app.writeOrderError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, dealJSON(deal))
+}
+
+func (app *application) acceptDealTerms(c *gin.Context)   { app.resolveDealTerms(c, "accept") }
+func (app *application) rejectDealTerms(c *gin.Context)   { app.resolveDealTerms(c, "reject") }
+func (app *application) withdrawDealTerms(c *gin.Context) { app.resolveDealTerms(c, "withdraw") }
+
 func (app *application) getDeal(c *gin.Context) {
 	actor, ok := app.actor(c)
 	if !ok {
@@ -286,19 +373,21 @@ func (app *application) getDeal(c *gin.Context) {
 // decision 3 of docs/s3-hiring.md, revision reasons ride on the submissions
 // they sent back.
 type dealView struct {
-	ID             string                `json:"id"`
-	OrderID        string                `json:"order_id"`
-	CustomerUserID string                `json:"customer_user_id"`
-	ExecutorUserID string                `json:"executor_user_id"`
-	Status         string                `json:"status"`
-	Terms          dealTermsView         `json:"terms"`
-	Submissions    []*dealSubmissionView `json:"submissions"`
-	Version        int64                 `json:"version"`
-	CreatedAt      string                `json:"created_at"`
-	StartedAt      *string               `json:"started_at"`
-	SubmittedAt    *string               `json:"submitted_at"`
-	DecidedAt      *string               `json:"decided_at"`
-	Reason         *string               `json:"reason"`
+	ID             string                   `json:"id"`
+	OrderID        string                   `json:"order_id"`
+	CustomerUserID string                   `json:"customer_user_id"`
+	ExecutorUserID string                   `json:"executor_user_id"`
+	Status         string                   `json:"status"`
+	Terms          dealTermsView            `json:"terms"`
+	Submissions    []*dealSubmissionView    `json:"submissions"`
+	Version        int64                    `json:"version"`
+	CreatedAt      string                   `json:"created_at"`
+	StartedAt      *string                  `json:"started_at"`
+	SubmittedAt    *string                  `json:"submitted_at"`
+	DecidedAt      *string                  `json:"decided_at"`
+	Reason         *string                  `json:"reason"`
+	TermsVersion   int64                    `json:"terms_version"`
+	TermsRevisions []*dealTermsRevisionView `json:"terms_revisions"`
 }
 
 type dealTermsView struct {
@@ -307,6 +396,17 @@ type dealTermsView struct {
 	Deadline           *string `json:"deadline"`
 	RevisionsIncluded  int32   `json:"revisions_included"`
 	AcceptanceCriteria *string `json:"acceptance_criteria"`
+}
+
+type dealTermsRevisionView struct {
+	Version          int64         `json:"version"`
+	Terms            dealTermsView `json:"terms"`
+	ProposedByUserID string        `json:"proposed_by_user_id"`
+	Status           string        `json:"status"`
+	ResponseReason   *string       `json:"response_reason"`
+	Message          string        `json:"message"`
+	CreatedAt        string        `json:"created_at"`
+	ResolvedAt       *string       `json:"resolved_at"`
 }
 
 type dealSubmissionView struct {
@@ -324,6 +424,8 @@ func dealJSON(d *taskpb.Deal) *dealView {
 		ExecutorUserID: d.ExecutorUserId,
 		Status:         d.Status,
 		Version:        d.Version,
+		TermsVersion:   d.TermsVersion,
+		TermsRevisions: []*dealTermsRevisionView{},
 		CreatedAt:      utcString(d.CreatedAt),
 		StartedAt:      optionalTimestamp(d.StartedAt),
 		SubmittedAt:    optionalTimestamp(d.SubmittedAt),
@@ -343,6 +445,27 @@ func dealJSON(d *taskpb.Deal) *dealView {
 	}
 	if d.Reason != "" {
 		view.Reason = &d.Reason
+	}
+	for _, revision := range d.TermsRevisions {
+		if revision == nil || revision.Terms == nil {
+			continue
+		}
+		item := &dealTermsRevisionView{
+			Version: revision.Version, Terms: dealTermsView{Amount: revision.Terms.Amount, Currency: revision.Terms.Currency,
+				RevisionsIncluded: revision.Terms.RevisionsIncluded}, ProposedByUserID: revision.ProposedByUserId,
+			Status: revision.Status, Message: revision.Message, CreatedAt: utcString(revision.CreatedAt),
+		}
+		if revision.Terms.Deadline != "" {
+			item.Terms.Deadline = &revision.Terms.Deadline
+		}
+		if revision.Terms.AcceptanceCriteria != "" {
+			item.Terms.AcceptanceCriteria = &revision.Terms.AcceptanceCriteria
+		}
+		if revision.ResponseReason != "" {
+			item.ResponseReason = &revision.ResponseReason
+		}
+		item.ResolvedAt = optionalTimestamp(revision.ResolvedAt)
+		view.TermsRevisions = append(view.TermsRevisions, item)
 	}
 	for _, s := range d.Submissions {
 		item := &dealSubmissionView{
