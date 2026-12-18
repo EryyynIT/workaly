@@ -19,30 +19,31 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	TaskService_CreateOrder_FullMethodName           = "/task.TaskService/CreateOrder"
-	TaskService_GetOrder_FullMethodName              = "/task.TaskService/GetOrder"
-	TaskService_UpdateOrder_FullMethodName           = "/task.TaskService/UpdateOrder"
-	TaskService_PublishOrder_FullMethodName          = "/task.TaskService/PublishOrder"
-	TaskService_CloseOrder_FullMethodName            = "/task.TaskService/CloseOrder"
-	TaskService_ListMyOrders_FullMethodName          = "/task.TaskService/ListMyOrders"
-	TaskService_DeleteDraft_FullMethodName           = "/task.TaskService/DeleteDraft"
-	TaskService_CreateOrderProposal_FullMethodName   = "/task.TaskService/CreateOrderProposal"
-	TaskService_ListOrderProposals_FullMethodName    = "/task.TaskService/ListOrderProposals"
-	TaskService_WithdrawOrderProposal_FullMethodName = "/task.TaskService/WithdrawOrderProposal"
-	TaskService_GetMyOrderProposal_FullMethodName    = "/task.TaskService/GetMyOrderProposal"
-	TaskService_ListPublishedOrders_FullMethodName   = "/task.TaskService/ListPublishedOrders"
-	TaskService_SelectProposal_FullMethodName        = "/task.TaskService/SelectProposal"
-	TaskService_ConfirmDealTerms_FullMethodName      = "/task.TaskService/ConfirmDealTerms"
-	TaskService_DeclineDealTerms_FullMethodName      = "/task.TaskService/DeclineDealTerms"
-	TaskService_SubmitResult_FullMethodName          = "/task.TaskService/SubmitResult"
-	TaskService_AcceptResult_FullMethodName          = "/task.TaskService/AcceptResult"
-	TaskService_RequestRevision_FullMethodName       = "/task.TaskService/RequestRevision"
-	TaskService_CancelDeal_FullMethodName            = "/task.TaskService/CancelDeal"
-	TaskService_ProposeDealTerms_FullMethodName      = "/task.TaskService/ProposeDealTerms"
-	TaskService_AcceptDealTerms_FullMethodName       = "/task.TaskService/AcceptDealTerms"
-	TaskService_RejectDealTerms_FullMethodName       = "/task.TaskService/RejectDealTerms"
-	TaskService_WithdrawDealTerms_FullMethodName     = "/task.TaskService/WithdrawDealTerms"
-	TaskService_GetDeal_FullMethodName               = "/task.TaskService/GetDeal"
+	TaskService_CreateOrder_FullMethodName                = "/task.TaskService/CreateOrder"
+	TaskService_GetOrder_FullMethodName                   = "/task.TaskService/GetOrder"
+	TaskService_UpdateOrder_FullMethodName                = "/task.TaskService/UpdateOrder"
+	TaskService_PublishOrder_FullMethodName               = "/task.TaskService/PublishOrder"
+	TaskService_CloseOrder_FullMethodName                 = "/task.TaskService/CloseOrder"
+	TaskService_ListMyOrders_FullMethodName               = "/task.TaskService/ListMyOrders"
+	TaskService_DeleteDraft_FullMethodName                = "/task.TaskService/DeleteDraft"
+	TaskService_CreateOrderProposal_FullMethodName        = "/task.TaskService/CreateOrderProposal"
+	TaskService_ListOrderProposals_FullMethodName         = "/task.TaskService/ListOrderProposals"
+	TaskService_WithdrawOrderProposal_FullMethodName      = "/task.TaskService/WithdrawOrderProposal"
+	TaskService_GetMyOrderProposal_FullMethodName         = "/task.TaskService/GetMyOrderProposal"
+	TaskService_ListPublishedOrders_FullMethodName        = "/task.TaskService/ListPublishedOrders"
+	TaskService_SelectProposal_FullMethodName             = "/task.TaskService/SelectProposal"
+	TaskService_ConfirmDealTerms_FullMethodName           = "/task.TaskService/ConfirmDealTerms"
+	TaskService_DeclineDealTerms_FullMethodName           = "/task.TaskService/DeclineDealTerms"
+	TaskService_SubmitResult_FullMethodName               = "/task.TaskService/SubmitResult"
+	TaskService_AcceptResult_FullMethodName               = "/task.TaskService/AcceptResult"
+	TaskService_RequestRevision_FullMethodName            = "/task.TaskService/RequestRevision"
+	TaskService_CancelDeal_FullMethodName                 = "/task.TaskService/CancelDeal"
+	TaskService_ProposeDealTerms_FullMethodName           = "/task.TaskService/ProposeDealTerms"
+	TaskService_AcceptDealTerms_FullMethodName            = "/task.TaskService/AcceptDealTerms"
+	TaskService_RejectDealTerms_FullMethodName            = "/task.TaskService/RejectDealTerms"
+	TaskService_WithdrawDealTerms_FullMethodName          = "/task.TaskService/WithdrawDealTerms"
+	TaskService_GetDeal_FullMethodName                    = "/task.TaskService/GetDeal"
+	TaskService_AuthorizeDealCommunication_FullMethodName = "/task.TaskService/AuthorizeDealCommunication"
 )
 
 // TaskServiceClient is the client API for TaskService service.
@@ -142,6 +143,11 @@ type TaskServiceClient interface {
 	// GetDeal: the deal of an order, visible to both parties only; a stranger
 	// gets the same 404 as a missing deal.
 	GetDeal(ctx context.Context, in *GetDealRequest, opts ...grpc.CallOption) (*Deal, error)
+	// Chat calls this on every operation. initiate creates the durable context
+	// only for an existing deal; subsequent checks authorize via deal or context.
+	// A successful send authorization linearizes the send: it may commit in Chat
+	// after a concurrent terminal transition; later authorizations are denied.
+	AuthorizeDealCommunication(ctx context.Context, in *AuthorizeDealCommunicationRequest, opts ...grpc.CallOption) (*DealCommunicationAccess, error)
 }
 
 type taskServiceClient struct {
@@ -392,6 +398,16 @@ func (c *taskServiceClient) GetDeal(ctx context.Context, in *GetDealRequest, opt
 	return out, nil
 }
 
+func (c *taskServiceClient) AuthorizeDealCommunication(ctx context.Context, in *AuthorizeDealCommunicationRequest, opts ...grpc.CallOption) (*DealCommunicationAccess, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DealCommunicationAccess)
+	err := c.cc.Invoke(ctx, TaskService_AuthorizeDealCommunication_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // TaskServiceServer is the server API for TaskService service.
 // All implementations must embed UnimplementedTaskServiceServer
 // for forward compatibility.
@@ -489,6 +505,11 @@ type TaskServiceServer interface {
 	// GetDeal: the deal of an order, visible to both parties only; a stranger
 	// gets the same 404 as a missing deal.
 	GetDeal(context.Context, *GetDealRequest) (*Deal, error)
+	// Chat calls this on every operation. initiate creates the durable context
+	// only for an existing deal; subsequent checks authorize via deal or context.
+	// A successful send authorization linearizes the send: it may commit in Chat
+	// after a concurrent terminal transition; later authorizations are denied.
+	AuthorizeDealCommunication(context.Context, *AuthorizeDealCommunicationRequest) (*DealCommunicationAccess, error)
 	mustEmbedUnimplementedTaskServiceServer()
 }
 
@@ -570,6 +591,9 @@ func (UnimplementedTaskServiceServer) WithdrawDealTerms(context.Context, *Resolv
 }
 func (UnimplementedTaskServiceServer) GetDeal(context.Context, *GetDealRequest) (*Deal, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetDeal not implemented")
+}
+func (UnimplementedTaskServiceServer) AuthorizeDealCommunication(context.Context, *AuthorizeDealCommunicationRequest) (*DealCommunicationAccess, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AuthorizeDealCommunication not implemented")
 }
 func (UnimplementedTaskServiceServer) mustEmbedUnimplementedTaskServiceServer() {}
 func (UnimplementedTaskServiceServer) testEmbeddedByValue()                     {}
@@ -1024,6 +1048,24 @@ func _TaskService_GetDeal_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TaskService_AuthorizeDealCommunication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AuthorizeDealCommunicationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TaskServiceServer).AuthorizeDealCommunication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TaskService_AuthorizeDealCommunication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TaskServiceServer).AuthorizeDealCommunication(ctx, req.(*AuthorizeDealCommunicationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // TaskService_ServiceDesc is the grpc.ServiceDesc for TaskService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1126,6 +1168,10 @@ var TaskService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetDeal",
 			Handler:    _TaskService_GetDeal_Handler,
+		},
+		{
+			MethodName: "AuthorizeDealCommunication",
+			Handler:    _TaskService_AuthorizeDealCommunication_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

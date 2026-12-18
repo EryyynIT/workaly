@@ -948,6 +948,142 @@ func (x *GetDealRequest) GetOrderId() string {
 	return ""
 }
 
+type AuthorizeDealCommunicationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ActorUserId   string                 `protobuf:"bytes,1,opt,name=actor_user_id,json=actorUserId,proto3" json:"actor_user_id,omitempty"`
+	DealId        string                 `protobuf:"bytes,2,opt,name=deal_id,json=dealId,proto3" json:"deal_id,omitempty"`
+	Initiate      bool                   `protobuf:"varint,3,opt,name=initiate,proto3" json:"initiate,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuthorizeDealCommunicationRequest) Reset() {
+	*x = AuthorizeDealCommunicationRequest{}
+	mi := &file_task_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthorizeDealCommunicationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthorizeDealCommunicationRequest) ProtoMessage() {}
+
+func (x *AuthorizeDealCommunicationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_task_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthorizeDealCommunicationRequest.ProtoReflect.Descriptor instead.
+func (*AuthorizeDealCommunicationRequest) Descriptor() ([]byte, []int) {
+	return file_task_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *AuthorizeDealCommunicationRequest) GetActorUserId() string {
+	if x != nil {
+		return x.ActorUserId
+	}
+	return ""
+}
+
+func (x *AuthorizeDealCommunicationRequest) GetDealId() string {
+	if x != nil {
+		return x.DealId
+	}
+	return ""
+}
+
+func (x *AuthorizeDealCommunicationRequest) GetInitiate() bool {
+	if x != nil {
+		return x.Initiate
+	}
+	return false
+}
+
+type DealCommunicationAccess struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	DealId          string                 `protobuf:"bytes,1,opt,name=deal_id,json=dealId,proto3" json:"deal_id,omitempty"`
+	CustomerUserId  string                 `protobuf:"bytes,2,opt,name=customer_user_id,json=customerUserId,proto3" json:"customer_user_id,omitempty"`
+	PerformerUserId string                 `protobuf:"bytes,3,opt,name=performer_user_id,json=performerUserId,proto3" json:"performer_user_id,omitempty"`
+	CanRead         bool                   `protobuf:"varint,4,opt,name=can_read,json=canRead,proto3" json:"can_read,omitempty"`
+	CanSend         bool                   `protobuf:"varint,5,opt,name=can_send,json=canSend,proto3" json:"can_send,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *DealCommunicationAccess) Reset() {
+	*x = DealCommunicationAccess{}
+	mi := &file_task_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DealCommunicationAccess) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DealCommunicationAccess) ProtoMessage() {}
+
+func (x *DealCommunicationAccess) ProtoReflect() protoreflect.Message {
+	mi := &file_task_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DealCommunicationAccess.ProtoReflect.Descriptor instead.
+func (*DealCommunicationAccess) Descriptor() ([]byte, []int) {
+	return file_task_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *DealCommunicationAccess) GetDealId() string {
+	if x != nil {
+		return x.DealId
+	}
+	return ""
+}
+
+func (x *DealCommunicationAccess) GetCustomerUserId() string {
+	if x != nil {
+		return x.CustomerUserId
+	}
+	return ""
+}
+
+func (x *DealCommunicationAccess) GetPerformerUserId() string {
+	if x != nil {
+		return x.PerformerUserId
+	}
+	return ""
+}
+
+func (x *DealCommunicationAccess) GetCanRead() bool {
+	if x != nil {
+		return x.CanRead
+	}
+	return false
+}
+
+func (x *DealCommunicationAccess) GetCanSend() bool {
+	if x != nil {
+		return x.CanSend
+	}
+	return false
+}
+
 type ProposeDealTermsRequest struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	ActorUserId         string                 `protobuf:"bytes,1,opt,name=actor_user_id,json=actorUserId,proto3" json:"actor_user_id,omitempty"`
@@ -961,7 +1097,7 @@ type ProposeDealTermsRequest struct {
 
 func (x *ProposeDealTermsRequest) Reset() {
 	*x = ProposeDealTermsRequest{}
-	mi := &file_task_proto_msgTypes[12]
+	mi := &file_task_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -973,7 +1109,7 @@ func (x *ProposeDealTermsRequest) String() string {
 func (*ProposeDealTermsRequest) ProtoMessage() {}
 
 func (x *ProposeDealTermsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[12]
+	mi := &file_task_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -986,7 +1122,7 @@ func (x *ProposeDealTermsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProposeDealTermsRequest.ProtoReflect.Descriptor instead.
 func (*ProposeDealTermsRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{12}
+	return file_task_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ProposeDealTermsRequest) GetActorUserId() string {
@@ -1036,7 +1172,7 @@ type ResolveDealTermsRequest struct {
 
 func (x *ResolveDealTermsRequest) Reset() {
 	*x = ResolveDealTermsRequest{}
-	mi := &file_task_proto_msgTypes[13]
+	mi := &file_task_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1048,7 +1184,7 @@ func (x *ResolveDealTermsRequest) String() string {
 func (*ResolveDealTermsRequest) ProtoMessage() {}
 
 func (x *ResolveDealTermsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[13]
+	mi := &file_task_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1061,7 +1197,7 @@ func (x *ResolveDealTermsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveDealTermsRequest.ProtoReflect.Descriptor instead.
 func (*ResolveDealTermsRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{13}
+	return file_task_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ResolveDealTermsRequest) GetActorUserId() string {
@@ -1114,7 +1250,7 @@ type Order struct {
 
 func (x *Order) Reset() {
 	*x = Order{}
-	mi := &file_task_proto_msgTypes[14]
+	mi := &file_task_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1126,7 +1262,7 @@ func (x *Order) String() string {
 func (*Order) ProtoMessage() {}
 
 func (x *Order) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[14]
+	mi := &file_task_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1139,7 +1275,7 @@ func (x *Order) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Order.ProtoReflect.Descriptor instead.
 func (*Order) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{14}
+	return file_task_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Order) GetId() string {
@@ -1255,7 +1391,7 @@ type CreateOrderRequest struct {
 
 func (x *CreateOrderRequest) Reset() {
 	*x = CreateOrderRequest{}
-	mi := &file_task_proto_msgTypes[15]
+	mi := &file_task_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1267,7 +1403,7 @@ func (x *CreateOrderRequest) String() string {
 func (*CreateOrderRequest) ProtoMessage() {}
 
 func (x *CreateOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[15]
+	mi := &file_task_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1280,7 +1416,7 @@ func (x *CreateOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateOrderRequest.ProtoReflect.Descriptor instead.
 func (*CreateOrderRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{15}
+	return file_task_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *CreateOrderRequest) GetActorUserId() string {
@@ -1343,7 +1479,7 @@ type GetOrderRequest struct {
 
 func (x *GetOrderRequest) Reset() {
 	*x = GetOrderRequest{}
-	mi := &file_task_proto_msgTypes[16]
+	mi := &file_task_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1355,7 +1491,7 @@ func (x *GetOrderRequest) String() string {
 func (*GetOrderRequest) ProtoMessage() {}
 
 func (x *GetOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[16]
+	mi := &file_task_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1368,7 +1504,7 @@ func (x *GetOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOrderRequest.ProtoReflect.Descriptor instead.
 func (*GetOrderRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{16}
+	return file_task_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetOrderRequest) GetActorUserId() string {
@@ -1403,7 +1539,7 @@ type UpdateOrderRequest struct {
 
 func (x *UpdateOrderRequest) Reset() {
 	*x = UpdateOrderRequest{}
-	mi := &file_task_proto_msgTypes[17]
+	mi := &file_task_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1415,7 +1551,7 @@ func (x *UpdateOrderRequest) String() string {
 func (*UpdateOrderRequest) ProtoMessage() {}
 
 func (x *UpdateOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[17]
+	mi := &file_task_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1428,7 +1564,7 @@ func (x *UpdateOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateOrderRequest.ProtoReflect.Descriptor instead.
 func (*UpdateOrderRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{17}
+	return file_task_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *UpdateOrderRequest) GetActorUserId() string {
@@ -1504,7 +1640,7 @@ type PublishOrderRequest struct {
 
 func (x *PublishOrderRequest) Reset() {
 	*x = PublishOrderRequest{}
-	mi := &file_task_proto_msgTypes[18]
+	mi := &file_task_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1516,7 +1652,7 @@ func (x *PublishOrderRequest) String() string {
 func (*PublishOrderRequest) ProtoMessage() {}
 
 func (x *PublishOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[18]
+	mi := &file_task_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1529,7 +1665,7 @@ func (x *PublishOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishOrderRequest.ProtoReflect.Descriptor instead.
 func (*PublishOrderRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{18}
+	return file_task_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *PublishOrderRequest) GetActorUserId() string {
@@ -1556,7 +1692,7 @@ type CloseOrderRequest struct {
 
 func (x *CloseOrderRequest) Reset() {
 	*x = CloseOrderRequest{}
-	mi := &file_task_proto_msgTypes[19]
+	mi := &file_task_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1568,7 +1704,7 @@ func (x *CloseOrderRequest) String() string {
 func (*CloseOrderRequest) ProtoMessage() {}
 
 func (x *CloseOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[19]
+	mi := &file_task_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1581,7 +1717,7 @@ func (x *CloseOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloseOrderRequest.ProtoReflect.Descriptor instead.
 func (*CloseOrderRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{19}
+	return file_task_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *CloseOrderRequest) GetActorUserId() string {
@@ -1611,7 +1747,7 @@ type ListMyOrdersRequest struct {
 
 func (x *ListMyOrdersRequest) Reset() {
 	*x = ListMyOrdersRequest{}
-	mi := &file_task_proto_msgTypes[20]
+	mi := &file_task_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1623,7 +1759,7 @@ func (x *ListMyOrdersRequest) String() string {
 func (*ListMyOrdersRequest) ProtoMessage() {}
 
 func (x *ListMyOrdersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[20]
+	mi := &file_task_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1636,7 +1772,7 @@ func (x *ListMyOrdersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyOrdersRequest.ProtoReflect.Descriptor instead.
 func (*ListMyOrdersRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{20}
+	return file_task_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListMyOrdersRequest) GetActorUserId() string {
@@ -1671,7 +1807,7 @@ type ListMyOrdersResponse struct {
 
 func (x *ListMyOrdersResponse) Reset() {
 	*x = ListMyOrdersResponse{}
-	mi := &file_task_proto_msgTypes[21]
+	mi := &file_task_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1683,7 +1819,7 @@ func (x *ListMyOrdersResponse) String() string {
 func (*ListMyOrdersResponse) ProtoMessage() {}
 
 func (x *ListMyOrdersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[21]
+	mi := &file_task_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1696,7 +1832,7 @@ func (x *ListMyOrdersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyOrdersResponse.ProtoReflect.Descriptor instead.
 func (*ListMyOrdersResponse) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{21}
+	return file_task_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListMyOrdersResponse) GetOrders() []*Order {
@@ -1732,7 +1868,7 @@ type ListPublishedOrdersRequest struct {
 
 func (x *ListPublishedOrdersRequest) Reset() {
 	*x = ListPublishedOrdersRequest{}
-	mi := &file_task_proto_msgTypes[22]
+	mi := &file_task_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1744,7 +1880,7 @@ func (x *ListPublishedOrdersRequest) String() string {
 func (*ListPublishedOrdersRequest) ProtoMessage() {}
 
 func (x *ListPublishedOrdersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[22]
+	mi := &file_task_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1757,7 +1893,7 @@ func (x *ListPublishedOrdersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPublishedOrdersRequest.ProtoReflect.Descriptor instead.
 func (*ListPublishedOrdersRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{22}
+	return file_task_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListPublishedOrdersRequest) GetPageToken() string {
@@ -1813,7 +1949,7 @@ type ListPublishedOrdersResponse struct {
 
 func (x *ListPublishedOrdersResponse) Reset() {
 	*x = ListPublishedOrdersResponse{}
-	mi := &file_task_proto_msgTypes[23]
+	mi := &file_task_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1825,7 +1961,7 @@ func (x *ListPublishedOrdersResponse) String() string {
 func (*ListPublishedOrdersResponse) ProtoMessage() {}
 
 func (x *ListPublishedOrdersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[23]
+	mi := &file_task_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1838,7 +1974,7 @@ func (x *ListPublishedOrdersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPublishedOrdersResponse.ProtoReflect.Descriptor instead.
 func (*ListPublishedOrdersResponse) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{23}
+	return file_task_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListPublishedOrdersResponse) GetOrders() []*Order {
@@ -1865,7 +2001,7 @@ type DeleteDraftRequest struct {
 
 func (x *DeleteDraftRequest) Reset() {
 	*x = DeleteDraftRequest{}
-	mi := &file_task_proto_msgTypes[24]
+	mi := &file_task_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1877,7 +2013,7 @@ func (x *DeleteDraftRequest) String() string {
 func (*DeleteDraftRequest) ProtoMessage() {}
 
 func (x *DeleteDraftRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[24]
+	mi := &file_task_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1890,7 +2026,7 @@ func (x *DeleteDraftRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDraftRequest.ProtoReflect.Descriptor instead.
 func (*DeleteDraftRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{24}
+	return file_task_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *DeleteDraftRequest) GetActorUserId() string {
@@ -1931,7 +2067,7 @@ type OrderProposal struct {
 
 func (x *OrderProposal) Reset() {
 	*x = OrderProposal{}
-	mi := &file_task_proto_msgTypes[25]
+	mi := &file_task_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1943,7 +2079,7 @@ func (x *OrderProposal) String() string {
 func (*OrderProposal) ProtoMessage() {}
 
 func (x *OrderProposal) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[25]
+	mi := &file_task_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1956,7 +2092,7 @@ func (x *OrderProposal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OrderProposal.ProtoReflect.Descriptor instead.
 func (*OrderProposal) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{25}
+	return file_task_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *OrderProposal) GetId() string {
@@ -2050,7 +2186,7 @@ type CreateOrderProposalRequest struct {
 
 func (x *CreateOrderProposalRequest) Reset() {
 	*x = CreateOrderProposalRequest{}
-	mi := &file_task_proto_msgTypes[26]
+	mi := &file_task_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2062,7 +2198,7 @@ func (x *CreateOrderProposalRequest) String() string {
 func (*CreateOrderProposalRequest) ProtoMessage() {}
 
 func (x *CreateOrderProposalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[26]
+	mi := &file_task_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2075,7 +2211,7 @@ func (x *CreateOrderProposalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateOrderProposalRequest.ProtoReflect.Descriptor instead.
 func (*CreateOrderProposalRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{26}
+	return file_task_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CreateOrderProposalRequest) GetActorUserId() string {
@@ -2133,7 +2269,7 @@ type ListOrderProposalsRequest struct {
 
 func (x *ListOrderProposalsRequest) Reset() {
 	*x = ListOrderProposalsRequest{}
-	mi := &file_task_proto_msgTypes[27]
+	mi := &file_task_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2145,7 +2281,7 @@ func (x *ListOrderProposalsRequest) String() string {
 func (*ListOrderProposalsRequest) ProtoMessage() {}
 
 func (x *ListOrderProposalsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[27]
+	mi := &file_task_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2158,7 +2294,7 @@ func (x *ListOrderProposalsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOrderProposalsRequest.ProtoReflect.Descriptor instead.
 func (*ListOrderProposalsRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{27}
+	return file_task_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ListOrderProposalsRequest) GetActorUserId() string {
@@ -2199,7 +2335,7 @@ type ListOrderProposalsResponse struct {
 
 func (x *ListOrderProposalsResponse) Reset() {
 	*x = ListOrderProposalsResponse{}
-	mi := &file_task_proto_msgTypes[28]
+	mi := &file_task_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2211,7 +2347,7 @@ func (x *ListOrderProposalsResponse) String() string {
 func (*ListOrderProposalsResponse) ProtoMessage() {}
 
 func (x *ListOrderProposalsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[28]
+	mi := &file_task_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2224,7 +2360,7 @@ func (x *ListOrderProposalsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOrderProposalsResponse.ProtoReflect.Descriptor instead.
 func (*ListOrderProposalsResponse) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{28}
+	return file_task_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ListOrderProposalsResponse) GetProposals() []*OrderProposal {
@@ -2252,7 +2388,7 @@ type WithdrawOrderProposalRequest struct {
 
 func (x *WithdrawOrderProposalRequest) Reset() {
 	*x = WithdrawOrderProposalRequest{}
-	mi := &file_task_proto_msgTypes[29]
+	mi := &file_task_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2264,7 +2400,7 @@ func (x *WithdrawOrderProposalRequest) String() string {
 func (*WithdrawOrderProposalRequest) ProtoMessage() {}
 
 func (x *WithdrawOrderProposalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[29]
+	mi := &file_task_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2277,7 +2413,7 @@ func (x *WithdrawOrderProposalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WithdrawOrderProposalRequest.ProtoReflect.Descriptor instead.
 func (*WithdrawOrderProposalRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{29}
+	return file_task_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *WithdrawOrderProposalRequest) GetActorUserId() string {
@@ -2311,7 +2447,7 @@ type GetMyOrderProposalRequest struct {
 
 func (x *GetMyOrderProposalRequest) Reset() {
 	*x = GetMyOrderProposalRequest{}
-	mi := &file_task_proto_msgTypes[30]
+	mi := &file_task_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2323,7 +2459,7 @@ func (x *GetMyOrderProposalRequest) String() string {
 func (*GetMyOrderProposalRequest) ProtoMessage() {}
 
 func (x *GetMyOrderProposalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_task_proto_msgTypes[30]
+	mi := &file_task_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2336,7 +2472,7 @@ func (x *GetMyOrderProposalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMyOrderProposalRequest.ProtoReflect.Descriptor instead.
 func (*GetMyOrderProposalRequest) Descriptor() ([]byte, []int) {
-	return file_task_proto_rawDescGZIP(), []int{30}
+	return file_task_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GetMyOrderProposalRequest) GetActorUserId() string {
@@ -2436,7 +2572,17 @@ const file_task_proto_rawDesc = "" +
 	"\x06reason\x18\x03 \x01(\tR\x06reason\"O\n" +
 	"\x0eGetDealRequest\x12\"\n" +
 	"\ractor_user_id\x18\x01 \x01(\tR\vactorUserId\x12\x19\n" +
-	"\border_id\x18\x02 \x01(\tR\aorderId\"\xcd\x01\n" +
+	"\border_id\x18\x02 \x01(\tR\aorderId\"|\n" +
+	"!AuthorizeDealCommunicationRequest\x12\"\n" +
+	"\ractor_user_id\x18\x01 \x01(\tR\vactorUserId\x12\x17\n" +
+	"\adeal_id\x18\x02 \x01(\tR\x06dealId\x12\x1a\n" +
+	"\binitiate\x18\x03 \x01(\bR\binitiate\"\xbe\x01\n" +
+	"\x17DealCommunicationAccess\x12\x17\n" +
+	"\adeal_id\x18\x01 \x01(\tR\x06dealId\x12(\n" +
+	"\x10customer_user_id\x18\x02 \x01(\tR\x0ecustomerUserId\x12*\n" +
+	"\x11performer_user_id\x18\x03 \x01(\tR\x0fperformerUserId\x12\x19\n" +
+	"\bcan_read\x18\x04 \x01(\bR\acanRead\x12\x19\n" +
+	"\bcan_send\x18\x05 \x01(\bR\acanSend\"\xcd\x01\n" +
 	"\x17ProposeDealTermsRequest\x12\"\n" +
 	"\ractor_user_id\x18\x01 \x01(\tR\vactorUserId\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x122\n" +
@@ -2558,7 +2704,7 @@ const file_task_proto_rawDesc = "" +
 	"proposalId\"Z\n" +
 	"\x19GetMyOrderProposalRequest\x12\"\n" +
 	"\ractor_user_id\x18\x01 \x01(\tR\vactorUserId\x12\x19\n" +
-	"\border_id\x18\x02 \x01(\tR\aorderId2\xf2\v\n" +
+	"\border_id\x18\x02 \x01(\tR\aorderId2\xd8\f\n" +
 	"\vTaskService\x124\n" +
 	"\vCreateOrder\x12\x18.task.CreateOrderRequest\x1a\v.task.Order\x12.\n" +
 	"\bGetOrder\x12\x15.task.GetOrderRequest\x1a\v.task.Order\x124\n" +
@@ -2597,7 +2743,8 @@ const file_task_proto_rawDesc = "" +
 	"\x11WithdrawDealTerms\x12\x1d.task.ResolveDealTermsRequest\x1a\n" +
 	".task.Deal\x12+\n" +
 	"\aGetDeal\x12\x14.task.GetDealRequest\x1a\n" +
-	".task.DealB4Z2github.com/EryyynIT/workaly/auth-service/pb/taskpbb\x06proto3"
+	".task.Deal\x12d\n" +
+	"\x1aAuthorizeDealCommunication\x12'.task.AuthorizeDealCommunicationRequest\x1a\x1d.task.DealCommunicationAccessB4Z2github.com/EryyynIT/workaly/auth-service/pb/taskpbb\x06proto3"
 
 var (
 	file_task_proto_rawDescOnce sync.Once
@@ -2611,75 +2758,77 @@ func file_task_proto_rawDescGZIP() []byte {
 	return file_task_proto_rawDescData
 }
 
-var file_task_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
+var file_task_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_task_proto_goTypes = []any{
-	(*Deal)(nil),                         // 0: task.Deal
-	(*DealTermsRevision)(nil),            // 1: task.DealTermsRevision
-	(*DealTerms)(nil),                    // 2: task.DealTerms
-	(*DealSubmission)(nil),               // 3: task.DealSubmission
-	(*SelectProposalRequest)(nil),        // 4: task.SelectProposalRequest
-	(*ConfirmDealTermsRequest)(nil),      // 5: task.ConfirmDealTermsRequest
-	(*DeclineDealTermsRequest)(nil),      // 6: task.DeclineDealTermsRequest
-	(*SubmitResultRequest)(nil),          // 7: task.SubmitResultRequest
-	(*AcceptResultRequest)(nil),          // 8: task.AcceptResultRequest
-	(*RequestRevisionRequest)(nil),       // 9: task.RequestRevisionRequest
-	(*CancelDealRequest)(nil),            // 10: task.CancelDealRequest
-	(*GetDealRequest)(nil),               // 11: task.GetDealRequest
-	(*ProposeDealTermsRequest)(nil),      // 12: task.ProposeDealTermsRequest
-	(*ResolveDealTermsRequest)(nil),      // 13: task.ResolveDealTermsRequest
-	(*Order)(nil),                        // 14: task.Order
-	(*CreateOrderRequest)(nil),           // 15: task.CreateOrderRequest
-	(*GetOrderRequest)(nil),              // 16: task.GetOrderRequest
-	(*UpdateOrderRequest)(nil),           // 17: task.UpdateOrderRequest
-	(*PublishOrderRequest)(nil),          // 18: task.PublishOrderRequest
-	(*CloseOrderRequest)(nil),            // 19: task.CloseOrderRequest
-	(*ListMyOrdersRequest)(nil),          // 20: task.ListMyOrdersRequest
-	(*ListMyOrdersResponse)(nil),         // 21: task.ListMyOrdersResponse
-	(*ListPublishedOrdersRequest)(nil),   // 22: task.ListPublishedOrdersRequest
-	(*ListPublishedOrdersResponse)(nil),  // 23: task.ListPublishedOrdersResponse
-	(*DeleteDraftRequest)(nil),           // 24: task.DeleteDraftRequest
-	(*OrderProposal)(nil),                // 25: task.OrderProposal
-	(*CreateOrderProposalRequest)(nil),   // 26: task.CreateOrderProposalRequest
-	(*ListOrderProposalsRequest)(nil),    // 27: task.ListOrderProposalsRequest
-	(*ListOrderProposalsResponse)(nil),   // 28: task.ListOrderProposalsResponse
-	(*WithdrawOrderProposalRequest)(nil), // 29: task.WithdrawOrderProposalRequest
-	(*GetMyOrderProposalRequest)(nil),    // 30: task.GetMyOrderProposalRequest
-	(*timestamppb.Timestamp)(nil),        // 31: google.protobuf.Timestamp
+	(*Deal)(nil),                              // 0: task.Deal
+	(*DealTermsRevision)(nil),                 // 1: task.DealTermsRevision
+	(*DealTerms)(nil),                         // 2: task.DealTerms
+	(*DealSubmission)(nil),                    // 3: task.DealSubmission
+	(*SelectProposalRequest)(nil),             // 4: task.SelectProposalRequest
+	(*ConfirmDealTermsRequest)(nil),           // 5: task.ConfirmDealTermsRequest
+	(*DeclineDealTermsRequest)(nil),           // 6: task.DeclineDealTermsRequest
+	(*SubmitResultRequest)(nil),               // 7: task.SubmitResultRequest
+	(*AcceptResultRequest)(nil),               // 8: task.AcceptResultRequest
+	(*RequestRevisionRequest)(nil),            // 9: task.RequestRevisionRequest
+	(*CancelDealRequest)(nil),                 // 10: task.CancelDealRequest
+	(*GetDealRequest)(nil),                    // 11: task.GetDealRequest
+	(*AuthorizeDealCommunicationRequest)(nil), // 12: task.AuthorizeDealCommunicationRequest
+	(*DealCommunicationAccess)(nil),           // 13: task.DealCommunicationAccess
+	(*ProposeDealTermsRequest)(nil),           // 14: task.ProposeDealTermsRequest
+	(*ResolveDealTermsRequest)(nil),           // 15: task.ResolveDealTermsRequest
+	(*Order)(nil),                             // 16: task.Order
+	(*CreateOrderRequest)(nil),                // 17: task.CreateOrderRequest
+	(*GetOrderRequest)(nil),                   // 18: task.GetOrderRequest
+	(*UpdateOrderRequest)(nil),                // 19: task.UpdateOrderRequest
+	(*PublishOrderRequest)(nil),               // 20: task.PublishOrderRequest
+	(*CloseOrderRequest)(nil),                 // 21: task.CloseOrderRequest
+	(*ListMyOrdersRequest)(nil),               // 22: task.ListMyOrdersRequest
+	(*ListMyOrdersResponse)(nil),              // 23: task.ListMyOrdersResponse
+	(*ListPublishedOrdersRequest)(nil),        // 24: task.ListPublishedOrdersRequest
+	(*ListPublishedOrdersResponse)(nil),       // 25: task.ListPublishedOrdersResponse
+	(*DeleteDraftRequest)(nil),                // 26: task.DeleteDraftRequest
+	(*OrderProposal)(nil),                     // 27: task.OrderProposal
+	(*CreateOrderProposalRequest)(nil),        // 28: task.CreateOrderProposalRequest
+	(*ListOrderProposalsRequest)(nil),         // 29: task.ListOrderProposalsRequest
+	(*ListOrderProposalsResponse)(nil),        // 30: task.ListOrderProposalsResponse
+	(*WithdrawOrderProposalRequest)(nil),      // 31: task.WithdrawOrderProposalRequest
+	(*GetMyOrderProposalRequest)(nil),         // 32: task.GetMyOrderProposalRequest
+	(*timestamppb.Timestamp)(nil),             // 33: google.protobuf.Timestamp
 }
 var file_task_proto_depIdxs = []int32{
 	2,  // 0: task.Deal.terms:type_name -> task.DealTerms
 	3,  // 1: task.Deal.submissions:type_name -> task.DealSubmission
-	31, // 2: task.Deal.created_at:type_name -> google.protobuf.Timestamp
-	31, // 3: task.Deal.started_at:type_name -> google.protobuf.Timestamp
-	31, // 4: task.Deal.submitted_at:type_name -> google.protobuf.Timestamp
-	31, // 5: task.Deal.decided_at:type_name -> google.protobuf.Timestamp
+	33, // 2: task.Deal.created_at:type_name -> google.protobuf.Timestamp
+	33, // 3: task.Deal.started_at:type_name -> google.protobuf.Timestamp
+	33, // 4: task.Deal.submitted_at:type_name -> google.protobuf.Timestamp
+	33, // 5: task.Deal.decided_at:type_name -> google.protobuf.Timestamp
 	1,  // 6: task.Deal.terms_revisions:type_name -> task.DealTermsRevision
 	2,  // 7: task.DealTermsRevision.terms:type_name -> task.DealTerms
-	31, // 8: task.DealTermsRevision.created_at:type_name -> google.protobuf.Timestamp
-	31, // 9: task.DealTermsRevision.resolved_at:type_name -> google.protobuf.Timestamp
-	31, // 10: task.DealSubmission.submitted_at:type_name -> google.protobuf.Timestamp
+	33, // 8: task.DealTermsRevision.created_at:type_name -> google.protobuf.Timestamp
+	33, // 9: task.DealTermsRevision.resolved_at:type_name -> google.protobuf.Timestamp
+	33, // 10: task.DealSubmission.submitted_at:type_name -> google.protobuf.Timestamp
 	2,  // 11: task.ProposeDealTermsRequest.terms:type_name -> task.DealTerms
-	31, // 12: task.Order.created_at:type_name -> google.protobuf.Timestamp
-	31, // 13: task.Order.updated_at:type_name -> google.protobuf.Timestamp
-	31, // 14: task.Order.published_at:type_name -> google.protobuf.Timestamp
-	31, // 15: task.Order.closed_at:type_name -> google.protobuf.Timestamp
-	14, // 16: task.ListMyOrdersResponse.orders:type_name -> task.Order
-	14, // 17: task.ListPublishedOrdersResponse.orders:type_name -> task.Order
-	31, // 18: task.OrderProposal.created_at:type_name -> google.protobuf.Timestamp
-	31, // 19: task.OrderProposal.withdrawn_at:type_name -> google.protobuf.Timestamp
-	25, // 20: task.ListOrderProposalsResponse.proposals:type_name -> task.OrderProposal
-	15, // 21: task.TaskService.CreateOrder:input_type -> task.CreateOrderRequest
-	16, // 22: task.TaskService.GetOrder:input_type -> task.GetOrderRequest
-	17, // 23: task.TaskService.UpdateOrder:input_type -> task.UpdateOrderRequest
-	18, // 24: task.TaskService.PublishOrder:input_type -> task.PublishOrderRequest
-	19, // 25: task.TaskService.CloseOrder:input_type -> task.CloseOrderRequest
-	20, // 26: task.TaskService.ListMyOrders:input_type -> task.ListMyOrdersRequest
-	24, // 27: task.TaskService.DeleteDraft:input_type -> task.DeleteDraftRequest
-	26, // 28: task.TaskService.CreateOrderProposal:input_type -> task.CreateOrderProposalRequest
-	27, // 29: task.TaskService.ListOrderProposals:input_type -> task.ListOrderProposalsRequest
-	29, // 30: task.TaskService.WithdrawOrderProposal:input_type -> task.WithdrawOrderProposalRequest
-	30, // 31: task.TaskService.GetMyOrderProposal:input_type -> task.GetMyOrderProposalRequest
-	22, // 32: task.TaskService.ListPublishedOrders:input_type -> task.ListPublishedOrdersRequest
+	33, // 12: task.Order.created_at:type_name -> google.protobuf.Timestamp
+	33, // 13: task.Order.updated_at:type_name -> google.protobuf.Timestamp
+	33, // 14: task.Order.published_at:type_name -> google.protobuf.Timestamp
+	33, // 15: task.Order.closed_at:type_name -> google.protobuf.Timestamp
+	16, // 16: task.ListMyOrdersResponse.orders:type_name -> task.Order
+	16, // 17: task.ListPublishedOrdersResponse.orders:type_name -> task.Order
+	33, // 18: task.OrderProposal.created_at:type_name -> google.protobuf.Timestamp
+	33, // 19: task.OrderProposal.withdrawn_at:type_name -> google.protobuf.Timestamp
+	27, // 20: task.ListOrderProposalsResponse.proposals:type_name -> task.OrderProposal
+	17, // 21: task.TaskService.CreateOrder:input_type -> task.CreateOrderRequest
+	18, // 22: task.TaskService.GetOrder:input_type -> task.GetOrderRequest
+	19, // 23: task.TaskService.UpdateOrder:input_type -> task.UpdateOrderRequest
+	20, // 24: task.TaskService.PublishOrder:input_type -> task.PublishOrderRequest
+	21, // 25: task.TaskService.CloseOrder:input_type -> task.CloseOrderRequest
+	22, // 26: task.TaskService.ListMyOrders:input_type -> task.ListMyOrdersRequest
+	26, // 27: task.TaskService.DeleteDraft:input_type -> task.DeleteDraftRequest
+	28, // 28: task.TaskService.CreateOrderProposal:input_type -> task.CreateOrderProposalRequest
+	29, // 29: task.TaskService.ListOrderProposals:input_type -> task.ListOrderProposalsRequest
+	31, // 30: task.TaskService.WithdrawOrderProposal:input_type -> task.WithdrawOrderProposalRequest
+	32, // 31: task.TaskService.GetMyOrderProposal:input_type -> task.GetMyOrderProposalRequest
+	24, // 32: task.TaskService.ListPublishedOrders:input_type -> task.ListPublishedOrdersRequest
 	4,  // 33: task.TaskService.SelectProposal:input_type -> task.SelectProposalRequest
 	5,  // 34: task.TaskService.ConfirmDealTerms:input_type -> task.ConfirmDealTermsRequest
 	6,  // 35: task.TaskService.DeclineDealTerms:input_type -> task.DeclineDealTermsRequest
@@ -2687,37 +2836,39 @@ var file_task_proto_depIdxs = []int32{
 	8,  // 37: task.TaskService.AcceptResult:input_type -> task.AcceptResultRequest
 	9,  // 38: task.TaskService.RequestRevision:input_type -> task.RequestRevisionRequest
 	10, // 39: task.TaskService.CancelDeal:input_type -> task.CancelDealRequest
-	12, // 40: task.TaskService.ProposeDealTerms:input_type -> task.ProposeDealTermsRequest
-	13, // 41: task.TaskService.AcceptDealTerms:input_type -> task.ResolveDealTermsRequest
-	13, // 42: task.TaskService.RejectDealTerms:input_type -> task.ResolveDealTermsRequest
-	13, // 43: task.TaskService.WithdrawDealTerms:input_type -> task.ResolveDealTermsRequest
+	14, // 40: task.TaskService.ProposeDealTerms:input_type -> task.ProposeDealTermsRequest
+	15, // 41: task.TaskService.AcceptDealTerms:input_type -> task.ResolveDealTermsRequest
+	15, // 42: task.TaskService.RejectDealTerms:input_type -> task.ResolveDealTermsRequest
+	15, // 43: task.TaskService.WithdrawDealTerms:input_type -> task.ResolveDealTermsRequest
 	11, // 44: task.TaskService.GetDeal:input_type -> task.GetDealRequest
-	14, // 45: task.TaskService.CreateOrder:output_type -> task.Order
-	14, // 46: task.TaskService.GetOrder:output_type -> task.Order
-	14, // 47: task.TaskService.UpdateOrder:output_type -> task.Order
-	14, // 48: task.TaskService.PublishOrder:output_type -> task.Order
-	14, // 49: task.TaskService.CloseOrder:output_type -> task.Order
-	21, // 50: task.TaskService.ListMyOrders:output_type -> task.ListMyOrdersResponse
-	14, // 51: task.TaskService.DeleteDraft:output_type -> task.Order
-	25, // 52: task.TaskService.CreateOrderProposal:output_type -> task.OrderProposal
-	28, // 53: task.TaskService.ListOrderProposals:output_type -> task.ListOrderProposalsResponse
-	25, // 54: task.TaskService.WithdrawOrderProposal:output_type -> task.OrderProposal
-	25, // 55: task.TaskService.GetMyOrderProposal:output_type -> task.OrderProposal
-	23, // 56: task.TaskService.ListPublishedOrders:output_type -> task.ListPublishedOrdersResponse
-	0,  // 57: task.TaskService.SelectProposal:output_type -> task.Deal
-	0,  // 58: task.TaskService.ConfirmDealTerms:output_type -> task.Deal
-	0,  // 59: task.TaskService.DeclineDealTerms:output_type -> task.Deal
-	0,  // 60: task.TaskService.SubmitResult:output_type -> task.Deal
-	0,  // 61: task.TaskService.AcceptResult:output_type -> task.Deal
-	0,  // 62: task.TaskService.RequestRevision:output_type -> task.Deal
-	0,  // 63: task.TaskService.CancelDeal:output_type -> task.Deal
-	0,  // 64: task.TaskService.ProposeDealTerms:output_type -> task.Deal
-	0,  // 65: task.TaskService.AcceptDealTerms:output_type -> task.Deal
-	0,  // 66: task.TaskService.RejectDealTerms:output_type -> task.Deal
-	0,  // 67: task.TaskService.WithdrawDealTerms:output_type -> task.Deal
-	0,  // 68: task.TaskService.GetDeal:output_type -> task.Deal
-	45, // [45:69] is the sub-list for method output_type
-	21, // [21:45] is the sub-list for method input_type
+	12, // 45: task.TaskService.AuthorizeDealCommunication:input_type -> task.AuthorizeDealCommunicationRequest
+	16, // 46: task.TaskService.CreateOrder:output_type -> task.Order
+	16, // 47: task.TaskService.GetOrder:output_type -> task.Order
+	16, // 48: task.TaskService.UpdateOrder:output_type -> task.Order
+	16, // 49: task.TaskService.PublishOrder:output_type -> task.Order
+	16, // 50: task.TaskService.CloseOrder:output_type -> task.Order
+	23, // 51: task.TaskService.ListMyOrders:output_type -> task.ListMyOrdersResponse
+	16, // 52: task.TaskService.DeleteDraft:output_type -> task.Order
+	27, // 53: task.TaskService.CreateOrderProposal:output_type -> task.OrderProposal
+	30, // 54: task.TaskService.ListOrderProposals:output_type -> task.ListOrderProposalsResponse
+	27, // 55: task.TaskService.WithdrawOrderProposal:output_type -> task.OrderProposal
+	27, // 56: task.TaskService.GetMyOrderProposal:output_type -> task.OrderProposal
+	25, // 57: task.TaskService.ListPublishedOrders:output_type -> task.ListPublishedOrdersResponse
+	0,  // 58: task.TaskService.SelectProposal:output_type -> task.Deal
+	0,  // 59: task.TaskService.ConfirmDealTerms:output_type -> task.Deal
+	0,  // 60: task.TaskService.DeclineDealTerms:output_type -> task.Deal
+	0,  // 61: task.TaskService.SubmitResult:output_type -> task.Deal
+	0,  // 62: task.TaskService.AcceptResult:output_type -> task.Deal
+	0,  // 63: task.TaskService.RequestRevision:output_type -> task.Deal
+	0,  // 64: task.TaskService.CancelDeal:output_type -> task.Deal
+	0,  // 65: task.TaskService.ProposeDealTerms:output_type -> task.Deal
+	0,  // 66: task.TaskService.AcceptDealTerms:output_type -> task.Deal
+	0,  // 67: task.TaskService.RejectDealTerms:output_type -> task.Deal
+	0,  // 68: task.TaskService.WithdrawDealTerms:output_type -> task.Deal
+	0,  // 69: task.TaskService.GetDeal:output_type -> task.Deal
+	13, // 70: task.TaskService.AuthorizeDealCommunication:output_type -> task.DealCommunicationAccess
+	46, // [46:71] is the sub-list for method output_type
+	21, // [21:46] is the sub-list for method input_type
 	21, // [21:21] is the sub-list for extension type_name
 	21, // [21:21] is the sub-list for extension extendee
 	0,  // [0:21] is the sub-list for field type_name
@@ -2734,7 +2885,7 @@ func file_task_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_task_proto_rawDesc), len(file_task_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   31,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package chat;
+option go_package = "github.com/EryyynIT/workaly/auth-service/pb/chatpb";
+
+import "google/protobuf/timestamp.proto";
+
+service ChatService {
+  rpc OpenTaskConversation(OpenTaskConversationRequest) returns (Conversation);
+  rpc GetConversation(GetConversationRequest) returns (Conversation);
+  rpc SendMessage(SendMessageRequest) returns (Message);
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
+}
+message OpenTaskConversationRequest { string actor_user_id = 1; string deal_id = 2; }
+message GetConversationRequest { string actor_user_id = 1; string conversation_id = 2; }
+message Conversation { string id = 1; string deal_id = 2; bool can_send = 3; }
+message SendMessageRequest { string actor_user_id = 1; string conversation_id = 2; string idempotency_key = 3; string text = 4; }
+message Message { string id = 1; string conversation_id = 2; string author_user_id = 3; string text = 4; google.protobuf.Timestamp created_at = 5; }
+message ListMessagesRequest { string actor_user_id = 1; string conversation_id = 2; string page_token = 3; int32 page_size = 4; }
+message ListMessagesResponse { repeated Message messages = 1; string next_page_token = 2; }

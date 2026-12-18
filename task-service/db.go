@@ -117,4 +117,10 @@ var migrations = []string{
 		d.created_at, CASE WHEN d.status = 'terms_pending' THEN NULL ELSE COALESCE(d.started_at, d.created_at) END
 	FROM deals d WHERE NOT EXISTS (SELECT 1 FROM deal_terms_revisions r WHERE r.deal_id = d.id AND r.version = 1)`,
 	`ALTER TABLE deals ADD COLUMN IF NOT EXISTS terms_version BIGINT NOT NULL DEFAULT 1`,
+	`CREATE TABLE IF NOT EXISTS communication_contexts (
+		deal_id UUID PRIMARY KEY,
+		customer_user_id UUID NOT NULL,
+		performer_user_id UUID NOT NULL,
+		created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+	)`,
 }

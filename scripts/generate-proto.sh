@@ -42,11 +42,30 @@ PATH="$GOBIN:$PATH" "$root/protoc/bin/protoc" -I contracts \
   --go-grpc_opt=paths=source_relative,Mcontracts/job.proto=github.com/EryyynIT/workaly/job-service/pb/jobpb \
   contracts/job.proto
 
+mkdir -p auth-service/pb/chatpb chat-service/pb/chatpb
+PATH="$GOBIN:$PATH" "$root/protoc/bin/protoc" -I contracts \
+  --go_out=auth-service/pb/chatpb --go_opt=paths=source_relative \
+  --go-grpc_out=auth-service/pb/chatpb --go-grpc_opt=paths=source_relative \
+  contracts/chat.proto
+PATH="$GOBIN:$PATH" "$root/protoc/bin/protoc" -I contracts \
+  --go_out=chat-service/pb/chatpb \
+  --go_opt=paths=source_relative,Mcontracts/chat.proto=github.com/EryyynIT/workaly/chat-service/pb/chatpb \
+  --go-grpc_out=chat-service/pb/chatpb \
+  --go-grpc_opt=paths=source_relative,Mcontracts/chat.proto=github.com/EryyynIT/workaly/chat-service/pb/chatpb \
+  contracts/chat.proto
+
 # The task contract mirrors job.proto for the order domain. Same two-copy
 # layout: the edge module and the owning service module each carry the pb.
 PATH="$GOBIN:$PATH" "$root/protoc/bin/protoc" -I contracts \
   --go_out=auth-service/pb/taskpb --go_opt=paths=source_relative \
   --go-grpc_out=auth-service/pb/taskpb --go-grpc_opt=paths=source_relative \
+  contracts/task.proto
+mkdir -p chat-service/pb/taskpb
+PATH="$GOBIN:$PATH" "$root/protoc/bin/protoc" -I contracts \
+  --go_out=chat-service/pb/taskpb \
+  --go_opt=paths=source_relative,Mcontracts/task.proto=github.com/EryyynIT/workaly/chat-service/pb/taskpb \
+  --go-grpc_out=chat-service/pb/taskpb \
+  --go-grpc_opt=paths=source_relative,Mcontracts/task.proto=github.com/EryyynIT/workaly/chat-service/pb/taskpb \
   contracts/task.proto
 PATH="$GOBIN:$PATH" "$root/protoc/bin/protoc" -I contracts \
   --go_out=task-service/pb/taskpb \

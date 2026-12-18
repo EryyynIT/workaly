@@ -99,6 +99,11 @@ service TaskService {
   // GetDeal: the deal of an order, visible to both parties only; a stranger
   // gets the same 404 as a missing deal.
   rpc GetDeal(GetDealRequest) returns (Deal);
+  // Chat calls this on every operation. initiate creates the durable context
+  // only for an existing deal; subsequent checks authorize via deal or context.
+  // A successful send authorization linearizes the send: it may commit in Chat
+  // after a concurrent terminal transition; later authorizations are denied.
+  rpc AuthorizeDealCommunication(AuthorizeDealCommunicationRequest) returns (DealCommunicationAccess);
   // Every transition is a CAS on the expected deal status with the acting
   // side verified against the deal row: a lost race or a repeated command is
   // FailedPrecondition so the edge maps it to 409.
@@ -219,6 +224,20 @@ message CancelDealRequest {
 message GetDealRequest {
   string actor_user_id = 1;
   string order_id = 2;
+}
+
+message AuthorizeDealCommunicationRequest {
+  string actor_user_id = 1;
+  string deal_id = 2;
+  bool initiate = 3;
+}
+
+message DealCommunicationAccess {
+  string deal_id = 1;
+  string customer_user_id = 2;
+  string performer_user_id = 3;
+  bool can_read = 4;
+  bool can_send = 5;
 }
 
 message ProposeDealTermsRequest {
