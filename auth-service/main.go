@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	chatpb "github.com/EryyynIT/workaly/auth-service/pb/chatpb"
 	jobpb "github.com/EryyynIT/workaly/auth-service/pb/jobpb"
 	taskpb "github.com/EryyynIT/workaly/auth-service/pb/taskpb"
 	pb "github.com/EryyynIT/workaly/auth-service/pb/userpb"
@@ -55,12 +56,19 @@ func run() error {
 		return err
 	}
 	defer taskConn.Close()
+	chatConn, err := grpc.NewClient(cfg.ChatServiceAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		return err
+	}
+	defer chatConn.Close()
 	app := &application{
 		cfg:        cfg,
 		db:         db,
 		users:      pb.NewUserServiceClient(userConn),
 		vacancies:  jobpb.NewJobServiceClient(jobConn),
 		orders:     taskpb.NewTaskServiceClient(taskConn),
+		chat:       chatpb.NewChatServiceClient(chatConn),
+		chatHealth: healthpb.NewHealthClient(chatConn),
 		health:     healthpb.NewHealthClient(userConn),
 		jobHealth:  healthpb.NewHealthClient(jobConn),
 		taskHealth: healthpb.NewHealthClient(taskConn),

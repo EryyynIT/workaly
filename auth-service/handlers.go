@@ -15,6 +15,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	chatpb "github.com/EryyynIT/workaly/auth-service/pb/chatpb"
 	jobpb "github.com/EryyynIT/workaly/auth-service/pb/jobpb"
 	taskpb "github.com/EryyynIT/workaly/auth-service/pb/taskpb"
 	pb "github.com/EryyynIT/workaly/auth-service/pb/userpb"
@@ -37,9 +38,11 @@ type application struct {
 	users      pb.UserServiceClient
 	vacancies  jobpb.JobServiceClient
 	orders     taskpb.TaskServiceClient
+	chat       chatpb.ChatServiceClient
 	health     healthpb.HealthClient
 	jobHealth  healthpb.HealthClient
 	taskHealth healthpb.HealthClient
+	chatHealth healthpb.HealthClient
 	mail       mailSender
 	limiter    *rateLimiter
 }
@@ -147,6 +150,11 @@ func (app *application) router() *gin.Engine {
 	router.POST("/orders/:id/deal/terms/:version/accept", app.jsonRequest, app.acceptDealTerms)
 	router.POST("/orders/:id/deal/terms/:version/reject", app.jsonRequest, app.rejectDealTerms)
 	router.POST("/orders/:id/deal/terms/:version/withdraw", app.jsonRequest, app.withdrawDealTerms)
+	// Task chat; actor is always derived from the authenticated session.
+	router.POST("/orders/:id/deal/conversation", app.jsonRequest, app.openTaskConversation)
+	router.GET("/conversations/:id", app.getConversation)
+	router.POST("/conversations/:id/messages", app.jsonRequest, app.sendChatMessage)
+	router.GET("/conversations/:id/messages", app.listChatMessages)
 	return router
 }
 
@@ -986,6 +994,7 @@ func (app *application) ready(c *gin.Context) {
 		{app.health, "user.UserService"},
 		{app.jobHealth, "job.JobService"},
 		{app.taskHealth, "task.TaskService"},
+		{app.chatHealth, "chat.ChatService"},
 	} {
 		res, err := probe.client.Check(ctx, &healthpb.HealthCheckRequest{Service: probe.service})
 		if err != nil || res == nil || res.Status != healthpb.HealthCheckResponse_SERVING {

@@ -70,6 +70,7 @@ func testApp() (*application, *fakeUsers) {
 		health:     fakeHealth{},
 		jobHealth:  fakeHealth{},
 		taskHealth: fakeHealth{},
+		chatHealth: fakeHealth{},
 		mail:       disabledMailer{},
 		limiter:    newRateLimiter(),
 	}
@@ -218,6 +219,16 @@ func TestLivenessIndependentOfReadiness(t *testing.T) {
 		if w.Code != want {
 			t.Fatalf("%s: got %d, want %d", path, w.Code, want)
 		}
+	}
+}
+
+func TestReadinessIncludesChatDependency(t *testing.T) {
+	app, _ := testApp()
+	app.chatHealth = fakeHealth{err: status.Error(codes.Unavailable, "down")}
+	w := httptest.NewRecorder()
+	app.router().ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/readyz", nil))
+	if w.Code != http.StatusServiceUnavailable {
+		t.Fatalf("/readyz with unavailable Chat: got %d, want %d", w.Code, http.StatusServiceUnavailable)
 	}
 }
 

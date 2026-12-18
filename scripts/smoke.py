@@ -587,6 +587,27 @@ def deal_flow():
     code, _, deal = request(f"/orders/{order3}/proposals/{prop3['id']}/select",
                             {"amount": "60000", "currency": "RUB"}, cookie=customer, method="POST")
     assert code == 201 and deal["status"] == "terms_pending", (code, deal)
+    # Opening communication registers Task-owned historical access before decline.
+    code, _, conversation = request(f"/orders/{order3}/deal/conversation", {}, cookie=customer, method="POST")
+    assert code == 200 and conversation["deal_id"] == deal["id"], (code, conversation)
+    assert request(f"/conversations/{conversation['id']}", cookie=stranger)[0] == 404
+    code, _, message = request(f"/conversations/{conversation['id']}/messages", {"idempotency_key": "chat-before-decline", "text": "Привет"}, cookie=customer)
+    assert code == 201 and message["text"] == "Привет", (code, message)
+    assert request(f"/conversations/{conversation['id']}/messages", {"idempotency_key": "chat-before-decline", "text": "Привет"}, cookie=customer)[0] == 201
+    assert request(f"/conversations/{conversation['id']}/messages", {"idempotency_key": "chat-before-decline", "text": "другое"}, cookie=customer)[0] == 409
+    # Fixed-load end-to-end save SLO sample: 200 sequential HTTP->Auth->Chat->Task
+    # authorization and PostgreSQL commits with a healthy local Compose stack.
+    save_latencies = []
+    for i in range(200):
+        started = time.perf_counter()
+        code, _, response_body = request(f"/conversations/{conversation['id']}/messages", {"idempotency_key": f"slo-{uuid.uuid4().hex}", "text": "latency sample"}, cookie=customer)
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        assert code == 201, (code, response_body)
+        save_latencies.append(elapsed_ms)
+    save_latencies.sort()
+    p95 = save_latencies[(len(save_latencies) * 95 + 99) // 100 - 1]
+    p99 = save_latencies[(len(save_latencies) * 99 + 99) // 100 - 1]
+    print(f"SLO sample: healthy local Compose, sequential HTTP saves n=200; p95={p95:.2f}ms p99={p99:.2f}ms")
     code, _, deal = request(f"/orders/{order3}/deal/decline",
                             {"reason": "условия не подходят"}, cookie=executor, method="POST")
     assert code == 200 and deal["status"] == "declined", (code, deal)
@@ -596,6 +617,16 @@ def deal_flow():
     statuses = {p["id"]: p["status"] for p in props["proposals"]}
     assert statuses[prop3["id"]] == "active" and statuses[other_prop3["id"]] == "active", statuses
     assert request(f"/orders/{order3}/deal", cookie=customer)[0] == 404
+    # The registered communication context survives deletion, read-only for both parties.
+    code, _, history = request(f"/conversations/{conversation['id']}/messages", cookie=customer)
+    while code == 200 and history.get("next_page_token") and not any(m["text"] == "Привет" for m in history["messages"]):
+        code, _, history = request(f"/conversations/{conversation['id']}/messages?page_token={quote(history['next_page_token'])}", cookie=customer)
+    assert code == 200 and any(m["text"] == "Привет" for m in history["messages"]), (code, history)
+    assert request(f"/conversations/{conversation['id']}/messages", {"idempotency_key": "chat-after-decline", "text": "нельзя"}, cookie=customer)[0] == 409
+    code, _, executor_history = request(f"/conversations/{conversation['id']}/messages", cookie=executor)
+    while code == 200 and executor_history.get("next_page_token") and not any(m["text"] == "Привет" for m in executor_history["messages"]):
+        code, _, executor_history = request(f"/conversations/{conversation['id']}/messages?page_token={quote(executor_history['next_page_token'])}", cookie=executor)
+    assert code == 200 and any(m["text"] == "Привет" for m in executor_history["messages"]), (code, executor_history)
     # A new selection is possible after the declined handshake.
     code, _, deal = request(f"/orders/{order3}/proposals/{other_prop3['id']}/select",
                             {}, cookie=customer, method="POST")

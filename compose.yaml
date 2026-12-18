@@ -1,6 +1,21 @@
 name: workaly
 
 services:
+  chat-db:
+    image: docker.io/library/postgres:17
+    environment:
+      POSTGRES_USER: workaly_chat
+      POSTGRES_PASSWORD: local-development-only
+      POSTGRES_DB: workaly_chat
+    volumes:
+      - chat-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workaly_chat -d workaly_chat"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    restart: unless-stopped
+
   user-db:
     image: docker.io/library/postgres:17
     environment:
@@ -87,6 +102,7 @@ services:
       USER_SERVICE_ADDR: user-service:50051
       JOB_SERVICE_ADDR: job-service:50052
       TASK_SERVICE_ADDR: task-service:50053
+      CHAT_SERVICE_ADDR: chat-service:50054
       AUTH_DATABASE_URL: postgres://workaly_auth:local-development-only@auth-db:5432/workaly_auth?options=-c%20statement_timeout%3D3000
       DEV_MAIL_LOG: ${DEV_MAIL_LOG:-true}
       GIN_MODE: release
@@ -98,6 +114,8 @@ services:
       user-service:
         condition: service_started
       task-service:
+        condition: service_started
+      chat-service:
         condition: service_started
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/readyz"]
@@ -119,6 +137,28 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "grpc_health_probe", "-addr", "127.0.0.1:50052"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    restart: unless-stopped
+
+  chat-service:
+    image: localhost/workaly-chat:s4
+    build:
+      context: .
+      dockerfile: chat-service/Dockerfile
+    environment:
+      DATABASE_URL: postgres://workaly_chat:local-development-only@chat-db:5432/workaly_chat?options=-c%20statement_timeout%3D3000
+      TASK_SERVICE_ADDR: task-service:50053
+      CHAT_CURSOR_SECRET: ${CHAT_CURSOR_SECRET:?Set CHAT_CURSOR_SECRET in .env to a random secret of at least 32 bytes}
+      GRPC_ADDR: 0.0.0.0:50054
+    depends_on:
+      chat-db:
+        condition: service_healthy
+      task-service:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "grpc_health_probe", "-addr", "127.0.0.1:50054"]
       interval: 2s
       timeout: 2s
       retries: 30
@@ -150,3 +190,4 @@ volumes:
   auth-data:
   job-data:
   task-data:
+  chat-data:

@@ -75,6 +75,46 @@ jobs:
         working-directory: task-service
       - run: go vet ./...
         working-directory: task-service
+      - name: PostgreSQL communication authorization tests
+        run: |
+          docker run -d --name task-test-db -e POSTGRES_USER=test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=test -p 5432:5432 postgres:17
+          ready=false
+          for i in $(seq 1 30); do
+            if docker exec task-test-db pg_isready -U test -d test; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          go test -race -count=1 ./...
+        working-directory: task-service
+        env:
+          TASK_TEST_DATABASE_URL: postgres://test:test@127.0.0.1:5432/test?sslmode=disable
+
+  chat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.x'
+          cache-dependency-path: chat-service/go.sum
+      - run: test -z "$(gofmt -l chat-service)"
+      - run: go test -race ./...
+        working-directory: chat-service
+      - run: go vet ./...
+        working-directory: chat-service
+      - name: PostgreSQL message/outbox integration tests
+        run: |
+          docker run -d --name chat-test-db -e POSTGRES_USER=test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=test -p 5432:5432 postgres:17
+          ready=false
+          for i in $(seq 1 30); do
+            if docker exec chat-test-db pg_isready -U test -d test; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          go test -race -count=1 ./...
+        working-directory: chat-service
+        env:
+          CHAT_TEST_DATABASE_URL: postgres://test:test@127.0.0.1:5432/test?sslmode=disable
 
   contracts:
     runs-on: ubuntu-latest
@@ -85,9 +125,9 @@ jobs:
           go-version: '1.25.x'
           cache-dependency-path: auth-service/go.sum
       - run: bash scripts/generate-proto.sh
-      - run: git diff --exit-code -- auth-service/pb job-service/pb
+      - run: git diff --exit-code -- auth-service/pb job-service/pb task-service/pb chat-service/pb
       - name: Reject untracked generated files
-        run: test -z "$(git ls-files --others --exclude-standard auth-service/pb job-service/pb)"
+        run: test -z "$(git ls-files --others --exclude-standard auth-service/pb job-service/pb task-service/pb chat-service/pb)"
 
   integration:
     runs-on: ubuntu-latest
@@ -98,6 +138,7 @@ jobs:
           COOKIE_SECURE: 'false'
         run: |
           export JWT_SECRET="$(openssl rand -hex 32)"
+          export CHAT_CURSOR_SECRET="$(openssl rand -hex 32)"
           docker compose up --build --wait --wait-timeout 120
       - run: python3 scripts/smoke.py
       - name: Catalog schema probes

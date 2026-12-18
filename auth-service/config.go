@@ -14,6 +14,7 @@ type config struct {
 	UserServiceAddr string
 	JobServiceAddr  string
 	TaskServiceAddr string
+	ChatServiceAddr string
 	JWTSecret       []byte
 	CookieSecure    bool
 	PublicOrigin    string
@@ -27,6 +28,7 @@ func loadConfig(getenv func(string) string) (config, error) {
 		UserServiceAddr: "127.0.0.1:50051",
 		JobServiceAddr:  "127.0.0.1:50052",
 		TaskServiceAddr: "127.0.0.1:50053",
+		ChatServiceAddr: "127.0.0.1:50054",
 		CookieSecure:    true,
 		PublicOrigin:    "http://127.0.0.1:8080",
 		JWTSecret:       []byte(getenv("JWT_SECRET")),
@@ -49,6 +51,9 @@ func loadConfig(getenv func(string) string) (config, error) {
 	}
 	if value := getenv("TASK_SERVICE_ADDR"); value != "" {
 		cfg.TaskServiceAddr = value
+	}
+	if value := getenv("CHAT_SERVICE_ADDR"); value != "" {
+		cfg.ChatServiceAddr = value
 	}
 	if value := getenv("COOKIE_SECURE"); value != "" {
 		secure, err := strconv.ParseBool(value)
