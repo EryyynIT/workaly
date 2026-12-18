@@ -1,5 +1,69 @@
 # Журнал реализации
 
+## 2026-11-02 — S4.1 Task-коммуникации — в работе
+
+### Приёмочные проверки и статус
+
+- Go-модули `auth-service`, `catalogkit`, `job-service`, `task-service`,
+  `chat-service`: `go test -race -count=1 ./...` и `go vet ./...` — exit 0;
+  `gofmt -l` пусто; `git diff --check` без замечаний. `make test` — exit 0
+  (Auth tests/vet и Rust: `cargo fmt --check`, 7 tests, clippy).
+- Chat/Task PostgreSQL integration tests выполнены против отдельных временных
+  БД PostgreSQL 17 на Podman (контейнер удалён после прогона): Chat —
+  `TestMessagePersistenceAndOutboxAtomicity` (откат при сбое outbox,
+  конкурентные повторы, курсорная история, metadata-only payload) и
+  `TestSendMessageRetryAfterTerminalTransition`; Task —
+  `TestAuthorizeDealCommunicationLinearizesWithTerminalTransition` (реальное
+  ожидание блокировки строки сделки, затем `CanSend=false` после commit),
+  `TestAuthorizeDealCommunicationStatusMatrix` и проверки участников — PASS.
+- `make proto`: обычный запуск без сети не смог скачать инструмент через
+  `proxy.golang.org`; с локальным file-proxy из `GOMODCACHE` — exit 0,
+  сгенерированные pb-файлы побайтово не изменились.
+- Compose (`podman-compose up --build -d`): exit 0, `/readyz` — HTTP 200;
+  `scripts/smoke.py` — exit 0 (включая чат/decline и цикл SLO n=200: p95
+  21.88 мс, p99 25.19 мс; первый прогон — 15.24/20.38 мс);
+  `scripts/check-schema.sh` — PASS. Сценарий отказа: `stop auth-db` →
+  `smoke.py --expect-unavailable` PASS → `start auth-db` → `/readyz` 200 →
+  `smoke.py` PASS; стенд остановлен `podman-compose down`, volumes сохранены.
+- Независимое ревью набора S4.1 — `APPROVED` с неблокирующими замечаниями
+  (не добавлять индекс outbox до publisher; проверять идемпотентность до
+  `CanSend`; валидировать курсор до SQL-каста; переписать тест гонки);
+  замечания исправлены и повторно проверены. Статус остаётся `в работе`:
+  S4 не закрыт, публикация событий, Job-коммуникации, повторы/DLQ и
+  пользовательские уведомления остаются следующими инкрементами.
+
+### Изменения
+
+- Добавлены Chat gRPC API и HTTP-прокси Auth для создания/чтения диалога,
+  отправки сообщения и курсорной истории; Chat хранит универсальный domain/resource
+  ключ, не Task-only ACL.
+- Task API атомарно регистрирует communication_context под блокировкой заказа;
+  Task отклонение сделки сохраняет контекст только если он предварительно был создан.
+  После удаления сделки чтение доступно прежним сторонам, отправка запрещена.
+- Сообщение и outbox event записываются одной транзакцией Chat; Kafka publisher,
+  обработчик и измерения событий не реализованы в этом инкременте.
+- Идемпотентность `SendMessage` проверяет существующую запись по
+  `(conversation_id, author_user_id, idempotency_key)` до `CanSend`: совпавший
+  текст возвращает исходные `id`/`created_at` без новой строки и outbox-события
+  даже после терминального перехода сделки; другой текст — `AlreadyExists`, новый
+  ключ после перехода — `FailedPrecondition`. Курсор проверяет подпись, дату,
+  UUID и привязку к диалогу до SQL-запроса. Индекс по outbox не добавлялся.
+- Добавлены compose Chat DB/service, контракты, генерация и smoke сценарий decline.
+
+### Согласованные решения
+
+- См. `docs/s4-communications.md`: Task владеет долговременным communication_context,
+  Chat перепроверяет полномочия через Task на каждой операции; сроки хранения
+  контекста и сообщений остаются открытым продуктовым решением до публичного запуска.
+- Идемпотентный повтор не является новой отправкой и проверяется до `CanSend`.
+  Схема outbox без индекса и без полей повторов/очистки достаточна для S4.1;
+  частичный индекс pending, поля повторов/DLQ и retention/партиционирование
+  проектируются вместе с publisher в следующем инкременте S4.
+- Первый инкремент ограничен Task; Job-коммуникации, Kafka publisher/consumer,
+  отказные испытания доставки и нагрузочная проверка согласованного профиля остаются
+  следующим шагом. Локальный save smoke — только ориентировочное измерение, не полная
+  нагрузочная приёмка S4.
+
 ## 2026-10-27 — S0: основание продукта и локального окружения
 
 ### Решения
